@@ -1,0 +1,217 @@
+---
+title: Hooks
+keywords: ['hooks', 'session start flow', 'pre-turn flow', 'Advanced tab', 'Continue to AI Agent node', 'agent editor', 'turn context', 'Experimental']
+description: Use hooks to run a flow when a conversation starts or before every agent turn, setting up a session, changing a message, or adding context before the agent answers.
+---
+
+import AiBeta from '/snippets/ai/beta.mdx'
+
+<a href="/release-notes/2026.25"><Badge className="version-badge" color="blue">Updated in 2026.25</Badge></a>
+
+<AiBeta/>
+
+_Hooks_ provide a way to run a flow at a fixed point in the conversation and return the result to the agent. This feature allows you to set up a session, change a message, or add context before the agent answers. You select only the flow. The flow ends with the Continue to AI Agent node, which hands the conversation back to the agent.
+
+Key advantages include:
+
+- **Setup before the first turn.** Load customer data and send fixed opening messages without a large language model (LLM) call.
+- **Control over the message.** Change, mask, or rewrite a user message before the agent sees it.
+- **Context for one message.** Add information to a single message, for example, a customer's tier from your CRM, without storing it.
+
+## Restrictions
+
+- Hooks are **Experimental** and not intended for production use.
+
+### Where hooks run
+
+- On Cognigy Voice, a session start flow runs only for voice-to-voice agents. Session start flows don't run on Bandwidth, Voice Copilot, Twilio, Avaya, Alexa, the CXone webhook, or the A2A and MCP servers. On those Endpoints, the agent skips the flow and answers as usual.
+- Pre-turn flows don't run on Bandwidth, Voice Copilot, Cognigy Voice, Twilio, Avaya, Alexa, the CXone webhook, or the A2A and MCP servers. On those Endpoints, the agent skips the flow and answers as usual.
+- When a pre-turn flow is skipped on an Endpoint, the project log shows `pre-Turn Flow skipped (Endpoint not supported)`.
+- A pre-turn flow runs only for user messages. It doesn't run for signals, control commands, greetings, or when the agent continues after an **Execute Tool Flow** tool answers.
+- While a flow has the conversation, for example, after **Route to Flow**, the pre-turn flow doesn't run. It runs again once the conversation is back with the agent.
+
+## Limitations
+
+- An agent can have one flow for each hook.
+- Nodes that hand over or run another flow aren't available in a hook flow, for example, Agents, Handover, and Execute Flow. Don't use a Code node to route the conversation elsewhere. Further node limits depend on the hook:
+  - In a session start flow, a Question node can't hand over or run another flow, a Go To node can jump only within the same flow, and a Stop and Return node ends the current message without handing back to the agent. The next user message runs the flow again from the start.
+  - In a pre-turn flow, nodes that wait for the user or jump aren't available, for example, Question, Go To, and Stop and Return.
+- Turn context has up to 20 entries. Labels longer than 100 characters and values longer than 500 characters are cut. Entries without a label are dropped.
+- The hand-back, with its text, data, and context, can have up to 32 KB. If it's larger, the Continue to AI Agent node sends nothing, and the agent doesn't reply.
+- On Endpoints that answer in an HTTP response, such as REST, the agent doesn't answer a message if the request has been open for 60 seconds by the time the flow ends.
+- Attachments don't reach the agent.
+- Insights shows the user message twice: as the flow received it and as the agent received it.
+
+## How to use
+
+You set hooks in the **Hooks** section of the **Advanced** tab in the agent editor. You can create and select flows that run at a fixed point in the conversation.
+
+### Session start flow
+
+A _session start flow_ is a flow of the type **Session Start** that runs once, before the agent answers the first message of a session. With this flow, you can:
+
+- Ask the user questions, for example, for consent or an identity check.
+- Send fixed messages, such as a notice or a greeting, without an LLM call.
+- Load data, for example, the customer's profile from your CRM.
+
+A session start flow runs only for the first user message of a session. The message can be text or data, such as a button click.
+
+This type of flow doesn't run in the following cases:
+
+- Another flow or tool triggers the conversation with the agent.
+- The message is a signal, a control command, an event, or an xApp input.
+
+After the agent has answered, the flow doesn't run again in that session, even if the conversation goes to a flow and comes back. A session start flow runs again when the session expires, for example, after 24 hours of inactivity.
+
+To add a session start flow:
+
+1. In the **Hooks** section, find the **Session start Flow** row.
+2. In the flow picker, do one of the following:
+   - Select **Create new flow**. This creates a flow named `<agent name> session start Flow` that has a Start node followed by a Continue to AI Agent node. The agent uses the flow right away, and you don't need to select **Save changes**. A notification that the flow has been created appears.
+   - Select an existing flow, then select **Save changes**. The picker lists only flows of the type **Session Start**.
+3. To edit the flow, select **Open Flow**. To return to the tab, select **Back to Agent**.
+4. End the flow with the [Continue to AI Agent](#configure-continue-to-ai-agent-node) node. This hands the conversation back to the agent.
+
+The agent hands the first user message to the session start flow before it calls the model. The flow runs on the same message. It can ask questions over several messages, and the Continue to AI Agent node hands the conversation back when the flow is done. The agent then answers. The flow can read `input.text`, `input.data`, and `input.aiAgentV2`. The agent receives only the text and data from the Continue to AI Agent node. The messages the flow sent and the user's answers are part of the agent's history, so the agent knows what happened in the flow, but the session start Continue to AI Agent node has no context field.
+
+Inside the flow, the `input.aiAgentV2.entry` object has these properties:
+
+- `hook`: always `sessionStart`.
+- `runId`: the ID of this run of the session start flow.
+- `startText`: the first user message of the session. It's cut at 4,000 characters.
+- `agentReferenceId`: the agent's reference ID.
+
+#### Voice nodes in a session start flow
+
+In a session start flow, you can use the Say node and the following Voice nodes:
+
+- **Set Session Config**
+- **Play**
+- **Mute Speech Input**
+- **Send Metadata**
+
+The Flow Editor offers these Nodes in the **Voice** section of the Node menu. The Hang Up, Transfer, and Refer Nodes aren't available in a session start flow. Pre-turn flows don't offer any of these Voice nodes. Self-hosted installations can turn the Voice nodes off in session start flows by setting the `FEATURE_ENABLE_SESSION_START_FLOW_VOICE_NODES` environment variable to `false`. The Nodes are on by default.
+
+On cascaded voice calls, when the agent's `voice.start` setting is:
+
+- `beforeGreeting`: the caller hears the flow's outputs as each Node runs, before the agent's greeting. For example, a Say Node plays "Welcome" while a slow HTTP Request Node is still running, and a Set Session Config Node changes the voice for the greeting.
+- `whileGreeting`: the flow runs alongside the greeting, and its outputs aren't played.
+
+A call plays at most 20 outputs from the flow, and drops any output larger than 64 KiB.
+
+### Pre-turn flow
+
+A _pre-turn flow_ is a flow of the type **Pre-Turn** that runs before each user message reaches the agent. It works like a conversation flow, but some nodes aren't available in it. It can:
+
+- Change the message text.
+- Add turn context for that one message. Turn context is a set of key and value pairs that the agent reads as reference data, not as instructions.
+- Turn a data-only message, such as a button click or a form submit, into text.
+
+To add a pre-turn flow:
+
+1. In the **Hooks** section, find the **Pre-Turn Flow** row. This flow runs before every agent turn.
+2. In the flow picker, do one of the following:
+   - Select **Create new flow**. This creates a flow named `<agent name> pre-Turn Flow` that already ends with a Continue to AI Agent node. The agent uses the flow right away, and you don't need to select **Save changes**. A notification that the flow has been created appears.
+   - Select an existing flow, then select **Save changes**. The picker lists only flows of the type **Pre-Turn**.
+3. To edit the flow, select **Open Flow**. To return to the tab, select **Back to Agent**.
+4. End the flow with the [Continue to AI Agent](#configure-continue-to-ai-agent-node) node. This hands the message back to the agent.
+
+The agent hands each user message to the pre-turn flow before it calls the model. The flow runs on the same message, and the Continue to AI Agent node hands it back. The agent then answers the handed-back text in the same turn, so the user waits for both. The flow can read `input.text`, `input.data`, `input.aiAgentV2`, the Contact Profile, and its Context. Context isn't cleared between messages. The agent receives only the text, data, and turn context from the Continue to AI Agent node. The turn context is added to that one message, and the agent's history keeps only the text.
+
+Inside the flow, the `input.aiAgentV2` object has these properties:
+
+- `trigger`: always `preTurn`.
+- `agentReferenceId`: the agent's reference ID.
+- `handoffId`: the ID of this run of the pre-turn flow.
+- `modality`: always `chat`, because pre-turn flows don't run on voice Endpoints.
+- `turnContext`: a list of label and value entries. It's empty when the flow starts.
+
+<Note>
+  When the flow removes something from the text, the agent never sees it. The removed content doesn't appear in the agent's prompt, history, logs, or Insights records. The flow itself still records the original message like any flow, in the project log, the transcript, and Insights. To redact data everywhere, use an Endpoint Input Transformer.
+</Note>
+
+### Test hook
+
+You can test a hook through its agent or run its flow on its own.
+
+To test a hook through its agent:
+
+1. Chat with the agent in the interaction panel. A session start flow runs on the first message of a new session. A pre-turn flow runs on every message.
+2. In the project log, look for these entries:
+   - Session start flow: `session start Flow started`, `session start Flow handed back`, or `session start Flow could not start`.
+   - Pre-turn flow: `pre-Turn Flow started`, `pre-Turn Flow handed back`, or `pre-Turn Flow skipped (Endpoint not supported)`.
+
+<Note>
+  For pre-turn flows, you can also check the [trace](/ai/agents/test/interaction-panel/tracing) of your message. After sending a message, select the **Pre-turn flow** span. The span shows one of these results: **Handed back to AI Agent**, **Ended without handing back**, or **Failed**.
+</Note>
+
+When you run a hook flow on its own in the interaction panel, no agent is involved, so the flow ends at the Continue to AI Agent node.
+
+### Remove hook
+
+1. In the **Hooks** section, select **None** in the flow list of the hook you want to remove.
+2. Select **Save changes**.
+
+Removing a hook removes only the link. The flow itself stays.
+
+If the selected flow no longer exists, the row warns that the agent doesn't reply until you select another flow or select **None**.
+
+## Configure Continue to AI Agent node
+
+Every hook flow ends with the Continue to AI Agent node. A session start flow and a pre-turn flow each end with a node of their own, so each offers only the fields that apply to its hook. In both, the node hands the conversation back to the agent together with the text and data from the flow. The node has these fields:
+
+| Field | Description | Default |
+|---|---|---|
+| **Text** | Sets the message text that the agent receives. | In a session start flow, the message that started the session. In a pre-turn flow, `{{input.text}}`. |
+| **Data** | Sets the input data that the agent receives. Select **Custom JSON** to enter your own data in the **Custom data** field. | Forward current input data |
+| **Turn context** | This field appears only in pre-turn flows. Sets key and value pairs that the agent reads as reference data for this message. | Empty |
+
+### What happens when the flow ends
+
+- The Continue to AI Agent node ends the flow, so nodes after it don't run.
+- If the flow ends without the Continue to AI Agent node, the agent doesn't reply to that message. The next user message runs the flow again from the start.
+- If a node in the flow fails, the agent doesn't reply to that message. The next user message runs the flow again from the start.
+- Further behavior depends on the hook:
+  - In a session start flow, a first message that has only data, such as a button click, also runs the flow. The messages that the flow sends and the user's answers are added to the agent's history, so the agent knows what the user saw.
+  - In a pre-turn flow, a hand-back with empty text is valid when it has turn context or data. With this approach, a flow can answer a button click with data alone. Data-only messages reach the flow only when the agent has a pre-turn flow. Otherwise, they are ignored. On Webchat and in the interaction panel, messages from the flow, for example, from a Say node, reach the user before the agent's reply.
+
+## Tips
+
+- Keep the flow fast. The user waits for the flow to finish before the agent answers.
+- Use turn context for facts, not instructions. The agent reads it as reference data.
+- In a pre-turn flow, to act only on the first message of a session, use a Once node. NLU nodes and the LLM Prompt node are available, so the flow can classify the message before the agent sees it.
+
+## Examples
+
+### Ask for an insurance number in a session start flow
+
+This session start flow greets the customer and asks for an insurance number before the agent answers. The agent then answers the customer's first message, and the question and the answer stay in its conversation history for the rest of the session.
+
+1. Create a session start flow. Between the Start node and the Continue to AI Agent node, add a Question node.
+2. In the Question node, enter `Hi, my name is Emma. Before we continue, could you provide me with your insurance number?` as the question and set **Question Type** to **Text**.
+3. Leave the Continue to AI Agent node at its defaults.
+
+For example, the customer writes "How do I file a claim?". The flow greets the customer and asks for the insurance number, and the customer answers "AB12345". The agent then answers "How do I file a claim?" and can refer back to the insurance number "AB12345" from the conversation history for the rest of the session.
+
+### Mask card numbers in a pre-turn flow
+
+This pre-turn flow masks card numbers of 16 to 19 digits before the agent sees them. It also masks other numbers of that length, such as long order IDs.
+
+1. Create a pre-turn flow. Between the Start node and the Continue to AI Agent node, add a Code node.
+2. Add this code to the Code node:
+
+   ```js
+   // Mask card numbers of 16 to 19 digits and keep only the last four digits.
+   input.text = input.text.replace(/\b(?:\d[ -]?){12,15}(\d{4})\b/g, "**** **** **** $1");
+   ```
+
+3. Leave the **Text** field of the Continue to AI Agent node set to `{{input.text}}`.
+
+A user message that contains a 16-digit card number reaches the agent with only the last four digits visible. The flow still records the original message. For redaction everywhere, use an Endpoint Input Transformer.
+
+## More information
+
+- [System prompt](/ai/agents/develop/system-prompt)
+- [Interaction panel](/ai/agents/test/interaction-panel/overview)
+- [Tools](/ai/agents/develop/tools)
+- [Skills](/ai/agents/develop/skills)

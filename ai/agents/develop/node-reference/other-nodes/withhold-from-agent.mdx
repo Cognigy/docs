@@ -1,0 +1,31 @@
+---
+title: Withhold from agent
+description: The Withhold from Agent node ends a pre-turn flow without passing the user's message to the agent.
+keywords: ['withhold from agent', 'pre-turn flow', 'hooks', 'agent', 'block message']
+---
+
+## Description
+
+The Withhold from Agent node ends a [pre-turn flow](/ai/agents/develop/hooks#pre-turn-flow) without passing the user's message to the agent. The agent doesn't answer that message. The next user message reaches the agent as usual.
+
+Use this node when a message must not reach the agent, for example, when the pre-turn flow has already handled it.
+
+To pass the message to the agent instead, end the flow with the **Continue to AI Agent** node. For details, see [Hooks](/ai/agents/develop/hooks#pre-turn-flow).
+
+## Restrictions
+
+- The node is available only in pre-turn flows. It doesn't appear in other types of flows, including tool flows.
+- The node ends the flow. Nodes after it don't run.
+- The node withholds only the current message. The agent receives the next message.
+- If you run the flow on its own, for example, in the interaction panel, there's no agent to withhold the message from. The flow ends.
+- If the node can't withhold the message, for example, because a live-agent handover is active, the flow still ends, and the debug output shows the cause.
+
+## Parameters
+
+| Parameter | Type          | Description |
+|-----------|---------------|-------------|
+| Reason    | CognigyScript | _(Optional)_ A note for the flow designer that explains why the node withheld the message. The note can have up to 500 characters. The [interaction panel](/ai/agents/test/interaction-panel/overview) and the debug output show the reason. If logging is masked, for example, with **Mask Sensitive Logging**, Cognigy doesn't store or show the reason. For more information, see [Data protection and analytics](/ai/agents/deploy/endpoints/data-protection-and-analytics). |
+
+## Result
+
+When the node runs, the interaction panel shows **Withheld from AI Agent** and the reason, and the turn ends. The agent doesn't reply to the message. Messages that the flow sent before this node, for example, from a Say node, still reach the user. If the flow sent nothing, the user gets no reply to this message.

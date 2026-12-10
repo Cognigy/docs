@@ -1,0 +1,197 @@
+---
+title: "2026.25 (Latest)"
+summary: "Introduces sign-in connections and the experimental session start flow and Flow Tool. This release also adds Google Gemini 4 Hydrogen support."
+---
+
+<Danger>
+  Removals:
+
+  - Support for the `claude-sonnet-4-5` model has been removed because Anthropic shut it down on November 30, 2026. Migrate to `claude-sonnet-5-5`.
+  - The experimental `gpt-live-1` model is no longer available for new OpenAI LLMs. Existing LLMs that use it keep working. Use `gpt-live-1.1` instead. On Azure OpenAI, `gpt-live-1` is still available.
+</Danger>
+
+<Warning>
+  **Deprecations**
+
+  The following API keys are deprecated. Migrate to the replacement before the removal date:
+
+  - API keys with the **Legacy** tag: create a new [API key](/ai/administer/user-menu/my-profile#api-keys) and update your integrations. Removal: January 12, 2027.
+
+  For more information, see [Deprecations and removals](/release-notes/deprecations-and-removals).
+</Warning>
+
+<Warning>
+  For on-premises installations, the Redis images now come from a private registry. Before upgrading, set the Debian Redis images from `cognigy.azurecr.io` in your values file. For instructions, read the [Infrastructure](#infrastructure) section.
+</Warning>
+
+## 2026.25.0
+
+### Cognigy
+
+**Released** December 9, 2026
+
+#### Features
+
+##### Session start flow (Experimental)
+
+Introduced the [session start flow](/ai/agents/develop/hooks#session-start-flow), a hook that runs a flow once, before the agent answers the first message of a session. Use it to ask the user questions, send fixed messages without a large language model (LLM) call, or load data, for example, a customer's profile from your CRM. The flow ends with the Continue to AI Agent node, which hands the conversation back to the agent. This feature is experimental and isn't intended for production use.
+
+##### Flow Tool (Experimental)
+
+Introduced the [Flow Tool](/ai/agents/develop/tools#flow-tool-experimental-accordion-title), a tool type that runs a flow that Cognigy creates with the tool and returns the result to the agent. Use it for API calls, data lookups, and other logic that doesn't need a conversation. This feature is experimental and isn't intended for production use.
+
+##### Sign-in connections
+
+Introduced [sign-in connections](/ai/platform-features/connections#sign-in-connections), a new type of connection that signs in to a third-party account through OAuth2. With sign-in connections, you no longer need to create an OAuth application, copy secrets, or renew tokens yourself. Cognigy refreshes the tokens automatically, and you can revoke the access at any time.
+
+##### Google Gemini 4 Hydrogen support
+
+Added support for the `gemini-4-hydrogen` model for the [Google GenAI](/ai/agents/develop/gen-ai-and-llms/providers/google-genai) provider. This model is built for fast, low-cost execution of agentic workflows and everyday coding tasks, and its 1 million token context window lets it work with long inputs.
+
+#### Improvements
+
+- Added support for [Live follow](/ai/agents/test/interaction-panel/live-follow) for agents in the interaction panel. You can now monitor a user's conversation with your agent in real time, in addition to flows.
+- Added the Success, Criteria met, Sentiment, and Turns filters to the **Runs** table of the Multivariate test report in the [Simulator](/ai/agents/test/simulator/simulations#review-simulation-runs).
+- Added the [Withhold from Agent node](/ai/agents/develop/node-reference/other-nodes/withhold-from-agent) for pre-turn flows. With this node, you can end the flow without sending the user's message to the agent.
+- Added the capability for builders to run a [simulation](/ai/agents/test/interaction-panel/simulation) against an agent from the interaction panel. The conversation, traces, and end-of-run results stream live to the interaction panel while the simulation runs.
+- Migrated the [Genesys Bot Connector](/ai/agents/deploy/endpoint-reference/genesys), [Twilio SMS](/ai/agents/deploy/endpoint-reference/twilio-sms), and [Voice Copilot](/ai/agents/deploy/endpoint-reference/voice-copilot) endpoints to the new endpoint editor.
+- Updated the log entry and the notification email that Cognigy sends when a [fallback LLM](/ai/agents/develop/gen-ai-and-llms/fallback) is activated to show which LLM failed and why. Now, the log entry includes the LLM provider, the failed model, the fallback model, the error text, the status codes, and the fallback reason.
+- Changed the `contextId` that flows and agents send to [remote A2A agents](/ai/agents/develop/flow-agents/configure-jobs-and-tools). Now, it's scoped to the project and user and derived from a secret, instead of being the raw session ID.
+- Added project log entries for CognigyScript problems in an agent's name, role, or instructions. The log reports errors, oversized or invalid results, and fields that end up empty or are left out of the prompt.
+- Added the capability for agents to call [remote agents](/ai/agents/develop/flow-agents/configure-jobs-and-tools) through the Agent2Agent (A2A) protocol, registered under Tools > A2A Agents. Requires the serverless sandbox and the A2A contextId Secret on the cluster.
+- Limited the queue update intervals in the [Handover to Agent node](/ai/agents/develop/node-reference/service/handover-to-agent), the [Handover to Human Agent tool](/ai/agents/develop/flow-agents/configure-jobs-and-tools), and the [Live Agent](/ai/escalate/handover-reference/live-agent) and [Genesys Cloud](/ai/escalate/handover-reference/genesys-cloud-open-messaging) handover provider settings to 450 seconds.
+- Added the capability to use CognigyScript in the following agent fields:
+  - Name, Role, and Instructions on the Configuration tab.
+  - Agent summary on the Overview tab.
+  - Context on the Knowledge tab.
+  - Description and Speaking style instructions in the brand persona, and skill Description and Instructions on the Skills tab.
+  - Tool Description and the values you fill in for a tool's parameters on the Tools tab.
+- Added the capability for AI Assist to find a resource from a misspelled name in one step, and to list the newest or most recently changed resources in the correct order. For example, a search for `Prodct Knowledge` returns Product Knowledge.
+- Added an Open card under AI Assist's reply after it creates a Flow Tool. The card shows the tool name and a button that opens the new flow in the editor. The card is still there after the browser is reloaded.
+- Renamed the toggle from Override Snapshot Connections to Override Snapshot Connections and LLMs in the endpoint target settings.
+- Renamed models provided by NiCE from their internal configuration name to Included LLM or Premium LLM to match their provider and model type. This applies in AI & Voice Providers, the LLM Prompt node model, the Simulator, and the knowledge store wizard.
+
+#### Bug Fixes
+
+- Fixed the issue where an agent waited about a minute after calling a tool whose code wasn't deployed. Now, the tool call fails immediately, and the agent continues the conversation.
+- Fixed the issue where agent replies sent through a Socket or Webchat endpoint had no `source` field, so custom Socket clients that filter messages by `source` didn't show them.
+- Fixed the issue where the Open Tool link for an MCP tool in the interaction panel tracing view opened the MCP servers list instead of the page of the tool's MCP server.
+- Fixed the issue where the interaction panel showed a voice call's raw connection and debug data as a JSON message in the chat history after the call.
+- Fixed the issue where a knowledge connector installed from Manage > Directory appeared in the knowledge store only after the browser was reloaded.
+- Fixed the issue where users without permission to change knowledge stores were offered add knowledge and the edit, disable, and delete actions for knowledge sources and connectors, which then failed on save.
+- Fixed the issue where agent tool mocks didn't apply on Voice Gateway calls, even with the Use mocks setting turned on in the Voice Gateway endpoint's Advanced settings or in the interaction panel.
+- Fixed the issue where another user's avatar on a node covered the node's discussion icon in the new flow editor, which prevented opening the discussion.
+- Fixed the issue where leaving the Create knowledge store page of a project without knowledge stores reopened the same page, the delete dialog for knowledge chunks, sources and connectors was titled `Delete knowledge store`, and empty knowledge pages showed the Add knowledge button away from the empty state.
+- Fixed the issue where a function deleted with AI Assist disappeared from the open Functions list only after the browser was reloaded.
+- Fixed the issue where changes AI Assist made to LLM models and speech providers showed on the open AI & Voice Providers page only after the browser was reloaded.
+- Fixed the issue where the pre-turn flow result in the interaction panel tracing view still said `Handed back to AI Agent` or `Ended without handing back` instead of `Routed back to AI Agent` or `Ended without routing back`.
+- Fixed the issue where live follow in the classic interaction panel stopped updating for good after the connection dropped. Now, it reconnects, resumes following, and shows which time range may be missing.
+- Fixed the issue where the interaction panel tracing view flooded the browser console with repeated `non-JSON tool output` warnings. Now, each distinct output is reported once (up to 5,000 distinct outputs per page session).
+- Fixed the issue where messages queued in the interaction panel during a connection drop were sometimes never sent after the connection was restored.
+- Fixed the issue where a live follow in the interaction panel was ended and the panel reset when you opened another agent or switched between a flow and an agent in the main window.
+- Fixed the issue where the interaction panel failed to render (`Unable to render the interaction panel`) after a node was enabled or disabled in the flow editor, and worked again only after the browser was reloaded.
+- Fixed the issue where an agent that AI Assist renamed, or whose role it changed, showed its new name and role in the interaction panel's agent picker only after the browser was reloaded.
+- Fixed the issue where the Tool result span of an Execute Flow tool in the interaction panel Tracing tab had no Open Tool link, so users had no way to jump from the trace to the tool that ran.
+- Fixed the issue where the interaction panel Routing span showed the raw lowercase Initiated by value (`agent` or `flow`) instead of a translated, capitalized Agent or flow in both the inline and full tracing views.
+- Fixed the issue where the interaction panel showed the pre-turn flow span title as `Pre-turn Flow` instead of sentence case `Pre-turn flow` in the trace summary, the full tracing view and the span details.
+- Fixed the issue where the interaction panel's tracing view showed the raw flow UUID instead of the flow name for the Target flow of an Execute Flow tool span. Now, the name is shown (falling back to the UUID if it can't be resolved), with the UUID available in a keyboard-accessible tooltip.
+- Fixed the issue where the Edit Connection dialog on the new Connections page showed extra labels such as `Select an action for apiKey` and `New value for apiKey` under each field.
+- Fixed the issue where the top toolbar and left navigation were pushed out of view when AI Assist and the interaction panel were open together.
+- Fixed the issue where flows that AI Assist created or deleted appeared on, or disappeared from, the flows list only after the browser was reloaded.
+- Fixed the issue where knowledge sources added by AI Assist appeared on the knowledge store's sources and chunks pages only after the browser was reloaded.
+- Fixed the issue where the interaction panel tracing view showed no Open Tool link for tools that run a flow.
+- Fixed the issue where the interaction panel showed no agents, flows, or locales for an uploaded snapshot that wasn't restored when you selected it under Settings > Session configuration.
+- Fixed the issue where minimizing AI Assist from full screen always opened the Agents page instead of returning to the page the user was working on.
+- Fixed the issue where simulations created or changed by AI Assist appeared on the Simulator page only after the browser was reloaded.
+- Fixed the issue where GPT live (voice-to-voice) calls from the interaction panel failed to start in projects without default speech providers under Manage > AI & Voice Providers > Speech Providers, which GPT live didn't need.
+- Fixed the issue where Premium models were labeled Included in the agent model selector. Now, they show as Premium LLM with a Premium tag, and every Included or Premium model shows its provider and model type underneath.
+- Fixed the issue where changing an agent's voice settings with AI Assist, such as the text-to-speech language, showed on the open agent configuration page only after the browser was reloaded.
+- Fixed the issue where leaving a new tool form on the Tools tab with unsaved changes showed the tool list behind the Unsaved changes dialog. Selecting Keep editing then lost the changes.
+- Fixed the issue where the interaction panel's Input, Context and Profile views stayed empty at the start of a GPT live call and weren't refreshed during it.
+- Fixed the issue where importing a package stored an agent or brand persona whose name failed to save again: a brand persona name over 200 characters or with reserved characters, or a name that differed from an existing one only in upper and lower case.
+- Fixed the issue where the Sources tab of a new knowledge store didn't show the search field and the Add knowledge button after the first sync of a knowledge connector. They appeared only after the browser was reloaded.
+- Fixed the issue where AI Assist failed to create a Flow Tool with a `404` error.
+- Fixed the issue where audit events showed actions from earlier versions of the NiCE Cognigy Plugin as API Key or as a user instead of Agent Plugin, and where filtering by Agent Plugin or AI Assist missed events recorded before the rename.
+- Fixed the issue where a flow that used a Premium LLM, a model provided by NiCE, failed with the error `No LLM Provider configured` when it ran from a snapshot, even though the LLM was assigned to the project.
+- Fixed the issue where images and videos sent by a human agent after a handover were dropped in Webchat when translation was enabled with a no-translation marker.
+- Fixed the issue where endpoints rejected requests with a body over 100 kB with `413 Payload Too Large`. Now, the default limit is 2 MB. To change this value, contact Cognigy technical support.
+- Fixed the issue where a null value in Custom Model Options, for example, `logprobs: null`, failed OpenAI and Azure OpenAI requests with `invalid openai provider options`.
+- Fixed the issue where the global LLMs page in the admin center wasn't scrollable, hiding included and premium models and the LLM list at higher zoom levels.
+- Fixed the issue where the Cognigy API allowed you to create or update an LLM with a connection that belonged to a different provider, for example an OpenAI connection on an OpenAI-compatible LLM. Now, the API rejects it with a `400` error.
+- Fixed the issue where the Mistral model `mistral-large-latest` returned `[object Object]` instead of the answer in the LLM Prompt and Search Extract Output nodes, or lost the first words of a streamed answer. Now, the nodes return only the answer text, without the model's thinking text.
+- Fixed the issue where pasting text with line breaks into a single-line field kept the line breaks, which broke the field's value across lines.
+- Fixed the issue where `stream` in the Custom Request Options of an Azure OpenAI LLM didn't override the node's streaming setting.
+- Fixed the issue where the LLM answer stored in the input object, for example, in `promptResult`, `aiAgentOutput`, or a custom key such as `logOutput`, lost its line breaks when Stream to Output was used.
+- Fixed the issue where Code nodes reading `input.promptResult.usage.<key>` got `undefined` for Azure OpenAI and Google Gemini models, because their `usage` keys were named differently than before.
+- Fixed the issue where messages to an endpoint whose NLU Connector had been deleted never received a response. Now, such endpoints run with No NLU.
+- Fixed the issue where the output streamed to the end user and stored in the result also included the model's internal thinking text instead of only the answer when reasoning and Stream to Output were turned on.
+- Fixed the issue where LLM Prompt and AI Agent nodes called an unrelated tool instead of answering because `parallel_tool_calls` wasn't set to `false` for OpenAI and Azure OpenAI models when tools were present.
+- Fixed the issue where the flow editor didn't connect the End node when every branch of a node ended the flow, for example, with a Stop and Return node.
+- Fixed the issue where an AI Agent or LLM Prompt node that ran right after a Say node failed or returned an empty answer when it used a Claude model from Anthropic or AWS Bedrock.
+- Fixed the issue where Code nodes containing JavaScript template literals such as `${value}` failed at runtime after the node was saved.
+- Fixed the issue where creating or restoring a snapshot reported success even though the handover providers failed to load, leaving them missing from the snapshot or changed in the restored project.
+- Fixed the issue where the Search Extract Output node failed after an agent called a tool, and where nodes that used an Azure OpenAI `gpt-5` deployment with a custom name returned an empty answer.
+- Fixed the issue where the `GET /v2.0/conversations`, `GET /v2.0/conversations/{sessionId}`, and `DELETE /v2.0/conversations/{sessionId}` methods read and deleted transcripts in MongoDB on installations that store transcripts in PostgreSQL. Now, the methods use PostgreSQL and are deprecated. Use `GET /v2.0/conversations/pg/{sessionId}` to read a conversation and `DELETE /v2.1/conversations/{sessionId}` to delete one.
+- Fixed the issue where setting a keyphrase as the main keyphrase of a lexicon entry through the API failed with a database write error.
+- Fixed the issue where the Regular Expression or Keyphrase value from an Optional Question node was run as code instead of being matched as text. Now, a keyphrase containing a quote, for example, `don't`, or a quoted regular expression gives no match instead of an error.
+- Fixed the issue where input submitted through an xApp in the interaction panel with a configured snapshot was processed by the project's current flows instead of the configured snapshot's flows.
+- Fixed the issue where streamed output from a Google Gemini or Vertex AI LLM contained an extra `detailedResult` property that wasn't there before. Code nodes that use `detailedResult` to tell streamed and non-streamed output apart treated streamed output as non-streamed.
+- Fixed the issue where Azure OpenAI models with the model type `gpt-5` on newer deployments failed with the error `reasoning.effort 'minimal' is not supported`, and agent replies started with the arguments of a tool call as text. This issue affected OpenAI and Azure OpenAI models from the GPT-5 family without a configured API type because they defaulted to the Responses API. Now, these models default to the Chat Completions API, except models that support only the Responses API.
+- Fixed the issue where a plan that AI Assist had executed appeared as two cards after the browser was reloaded, one of them with an active Execute plan button.
+
+### Voice
+
+**Released** December 9, 2026
+
+#### Improvements
+
+- Removed `nvidiaOptions`, `cobaltOptions`, and `verbioOptions` from the list of vendor-specific options for speech-to-text (STT) in the [transcribe](/voice-gateway/references/verbs/transcribe) verb.
+
+#### Bug Fixes
+
+- Fixed the issue where Cognigy Voice raised false `STT_NOT_PROVISIONED` alerts on every turn when no fallback speech service was configured. Cognigy Voice now raises the alert only when a configured fallback speech service doesn't match a credential.
+
+### Cognigy Agent Copilot
+
+**Released** December 9, 2026
+
+#### Improvements
+
+- Documented fields for Agent Copilot that were missing from the API reference:
+  - Now, the `GET /v2.0/copilotConfigs`, `GET /v2.0/copilotConfigs/{copilotConfigId}`, `POST /v2.0/copilotConfigs`, `PUT /v2.0/copilotConfigs/{copilotConfigId}`, and `POST /v2.0/copilotConfigs/{copilotConfigId}/clone` methods document:
+    - The hybrid feed settings `feedSpace`, `feedPlacement`, and `hideFeedHeader`.
+    - The deploy results `publishErrors` and `publishWarnings`.
+    - The widget `content`.
+  - Now, the `GET /v2.0/copilotWidgets` method documents the widget catalog defaults.
+  - Now, the `runsWhen` and `defaultRunsWhen` fields document the `never` value.
+
+### Infrastructure
+
+#### Cognigy + Insights
+
+##### Redis images for on-premises installations
+
+From 2026.25, the Redis images come from Cognigy's private registry `cognigybitnami.azurecr.io`. Before you upgrade, set the Debian-based Redis images from `cognigy.azurecr.io` in your values file, under `redisHa` and `redisPersistentHa`. Otherwise, Redis doesn't start.
+
+```yaml
+redisHa:
+  image: { registry: cognigy.azurecr.io, repository: redis, tag: 7.4.8-debian-12-r2 }
+  sentinel:
+    image: { registry: cognigy.azurecr.io, repository: redis-sentinel, tag: 7.4.8-debian-12-r2 }
+  metrics:
+    image: { registry: cognigy.azurecr.io, repository: redis-exporter, tag: 1.83.0-debian-12-r1 }
+redisPersistentHa:
+  image: { registry: cognigy.azurecr.io, repository: redis, tag: 7.4.8-debian-12-r2 }
+  sentinel:
+    image: { registry: cognigy.azurecr.io, repository: redis-sentinel, tag: 7.4.8-debian-12-r2 }
+  metrics:
+    image: { registry: cognigy.azurecr.io, repository: redis-exporter, tag: 1.83.0-debian-12-r1 }
+```
+
+#### Version Compatibility Matrix
+
+The version compatibility matrix was updated for the following Cognigy products:
+
+- [Cognigy, Insights, and Agent Copilot](/ai/administer/installation/version-compatibility-matrix)
+- [Cognigy Live Agent](/live-agent/installation/deployment/version-compatibility-matrix)
+- [Cognigy Voice Gateway](/voice-gateway/installation/version-compatibility-matrix)
