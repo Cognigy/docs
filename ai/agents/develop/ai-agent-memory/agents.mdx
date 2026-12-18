@@ -1,0 +1,142 @@
+---
+title: Agent memory
+sidebarTitle: Agent memory
+keywords: ['agent memory', 'agents', 'input object', 'context object', 'profile object', 'CognigyScript', 'system prompt', 'contact profile information']
+seo:
+  metatags:
+    description: >-
+      Learn what agent memory is, how it differs from flow memory, and how an
+      agent uses the Input, Context, and Profile objects and agent variables.
+---
+
+_Agent memory_ is the data that an agent can read during a conversation. The data comes from the [Input](/ai/agents/develop/ai-agent-memory/input), [Context](/ai/agents/develop/ai-agent-memory/context), and [Profile](/ai/agents/develop/ai-agent-memory/profile) objects and from the values of the agent's settings.
+
+## Agent memory and flow memory
+
+Flow memory is the Input, Context, and Profile data in a flow. The nodes of the flow can read this data and change it. For example, a node can save a value to the Context object.
+
+Agent memory is the same data as the agent sees it. The agent reads the data when it builds its prompt, and it can't change the data. To change the data, use a flow.
+
+| | Flow memory | Agent memory |
+| --- | --- | --- |
+| Where you use it | In any node field with CognigyScript | In the **Name**, **Role**, and **Instructions** fields and in the custom system prompt |
+| Syntax | CognigyScript | CognigyScript and agent variables |
+| Input keys | All keys | 9 keys |
+| Context | The flow reads and writes it | The agent reads a copy that updates from the flow |
+| Profile | A node reads and writes it | The agent reads it. The **Contact profile information** setting controls the automatic part. |
+| When the data updates | When a node runs | When a turn starts |
+
+## How an agent gets memory
+
+You can give an agent data in two ways:
+
+- **In the system prompt.** The data is part of the prompt on every turn. Use CognigyScript in the **Name**, **Role**, and **Instructions** fields, for example `{{cp.firstname}}` or `{{cc.selectedHotel}}`. In a custom system prompt, you can also use agent variables. The **Contact profile information** setting on the **Guardrails** tab adds the allowed profile fields in a `# User Information` section. By default, the setting is **No profile fields**, so no profile data is added automatically and `[[profile.field]]` variables are empty. CognigyScript can still read the whole profile. In a custom system prompt, the section is added only where you insert `[[conversation.userInformation]]`.
+- **On demand, through a tool.** Add a tool that runs a flow. The flow reads the data and returns it with the **Tool Result** node, for example `{{context.orderId}}` in **Tool Answer**. The agent gets the data only when it calls the tool.
+
+To add data to each user message, use a [pre-turn flow](/ai/agents/develop/hooks). The flow runs before every turn. The **Continue to AI Agent** node can change the text and data and add **Turn context**, which the agent reads for that message only.
+
+The agent reads these values once, when a turn starts. It builds the prompt again before every LLM call, but from the same values. A value that changes during the turn, for example in a tool flow, reaches the agent on the next turn.
+
+## Syntax
+
+The system prompt supports two syntaxes. In the system prompt editor, the **Insert a variable or snippet** button opens a menu with two tabs: **Variables** for agent variables and **Snippets** for CognigyScript. The **Name**, **Role**, and **Instructions** fields support CognigyScript only. In these fields, the **Insert snippet** button (Ctrl+Space) adds a CognigyScript value.
+
+<Tabs>
+  <Tab title="CognigyScript">
+
+    Use `{{ }}` with the short or the long object name. To add a value from a menu, use **Insert a variable or snippet** in the system prompt editor, or **Insert snippet** (Ctrl+Space) in the fields. The **Snippets** tab lists the built-in snippets and your project's saved snippets. Each snippet inserts one CognigyScript expression.
+
+    | Object | Short name | Long name |
+    | --- | --- | --- |
+    | Input | `{{ci.text}}` | `{{input.text}}` |
+    | Context | `{{cc.selectedHotel}}` | `{{context.selectedHotel}}` |
+    | Profile | `{{cp.firstname}}` | `{{profile.firstname}}` |
+
+  </Tab>
+  <Tab title="Agent variables">
+
+    Use `[[ ]]` in the system prompt only. An agent variable reads a value from the agent's settings or from the conversation. The **Variables** tab lists them. For example:
+
+    | Variable | Value |
+    | --- | --- |
+    | `[[agent.name]]`, `[[agent.role]]`, `[[agent.instructions]]` | The agent's name, role, and instructions. |
+    | `[[persona.name]]`, `[[persona.description]]`, `[[persona.speakingStyle]]` | The brand persona's name, description, and speaking style. |
+    | `[[profile.firstname]]` | A contact profile field. It follows the **Contact profile information** setting. |
+    | `[[handover.orderId]]` | A value that the **Agents** node handed over in its **Handoff Parameters**. Values marked internal aren't shown to the agent. |
+
+    Input and Context have no agent variables. Use CognigyScript for Input and Context values.
+
+  </Tab>
+</Tabs>
+
+For example, this instruction greets the customer by name and uses a value from the Context object:
+
+```text
+Greet the customer as {{cp.firstname}}. The customer wants to book {{cc.selectedHotel}}.
+```
+
+## Input keys
+
+An agent can read only these Input keys:
+
+| Key | Description |
+| --- | --- |
+| `text` | The message from the user. In a turn that continues after a tool flow answer, the latest user message. Empty in other turns without a user message, for example a greeting after a handover. |
+| `data` | The data that the user sends with the message. If the data is larger than 256 KB, the agent gets an empty object. |
+| `channel` | The channel of the endpoint. |
+| `endpointType` | The type of the endpoint. |
+| `entrypoint` | The entry point of the conversation. |
+| `userId` | The user ID. |
+| `sessionId` | The session ID. |
+| `URLToken` | The URL token of the endpoint. |
+| `ip` | The IP address of the user. If IP masking is on, the value is `*****`. |
+
+A flow can read more Input keys, such as `intent`, `slots`, `nlu`, `language`, `state`, and `currentTime`. For an agent, these keys are empty. The snippet menus don't offer built-in snippets for them, but a saved project snippet can still read them.
+
+In a voice call with a realtime (voice-to-voice) model, the agent gets only `text`, `userId`, and `sessionId`. The other keys are empty. The platform builds the prompt once per call, so values don't update during the call. For example, a Context change by a tool flow during the call doesn't reach the prompt.
+
+<Warning>
+The platform doesn't redact `userId`, `URLToken`, or `ip` when you add them to a field. The LLM receives the values as they are.
+</Warning>
+
+## Context in agents
+
+The agent gets a copy of the flow's Context object. Context sync isn't available on every installation. By default, the copy updates in one direction: from the flow to the agent. It updates when a tool flow changes the Context in a chat conversation, and when a flow hands the conversation back to the agent in one of these cases:
+
+- A flow returns a result with the **Tool Result** node.
+- A flow ends with the **Continue to AI Agent** node before the agent turn.
+- A flow ends with the [Agents](/ai/agents/develop/node-reference/ai/agents) node. This node needs the **Enable Agents node** project setting.
+- A flow answers a tool call as a fallback.
+
+Note the following:
+
+- Expressions in the agent's fields and system prompt can't write to the Context object. To change it, use a tool flow.
+- Changes made outside a flow, for example through the API or the Interaction Panel, reach the agent at the next hand-back.
+- The built-in snippets don't include Context values. Enter `{{cc.key}}` in the field, or use a saved project snippet.
+- The copy holds up to 256 KB and expires after 30 days at most.
+- The session details API doesn't return the copy.
+
+## Profile in agents
+
+The **Contact profile information** setting on the **Guardrails** tab controls two things: the automatic `# User Information` section and the `[[profile.field]]` variables, which return only the fields that the setting allows. It doesn't limit CognigyScript: `{{cp.field}}` can read the whole profile. If your organization turns off contact profiles, the agent gets no profile data. For the setting's options, see [Guardrails](/ai/agents/develop/guardrails).
+
+An agent can't write to the profile. Use a flow or a tool to update the profile.
+
+## Limitations
+
+- An expression returns a value only. It can't change the Context object. For example, `{{cc.counter++}}` changes the value only for later expressions in the same prompt, and the change isn't saved to the conversation.
+- An expression that throws an error returns an empty value.
+- An expression stops after 1 second. If an expression times out or the expression service is unavailable, none of the expressions in that prompt can be evaluated:
+  - With the default prompt, the agent leaves the CognigyScript in **Name**, **Role**, and **Instructions** empty and continues. The Project Log shows a warning.
+  - With a custom system prompt, the `onBuildFailure` field of the agent API decides. The agent editor has no control for it. The value `noAnswer` ends the turn. The value `defaultPrompt`, which is the default, uses the default prompt instead.
+- The length limits of **Name**, **Role**, and **Instructions** don't count the characters of CognigyScript expressions.
+- Agent variables (`[[ ]]`) work only in the custom system prompt. A field can't insert itself or another field: in **Name**, **Role**, and **Instructions**, `[[ ]]` text is sent to the LLM unchanged, and the editor shows a warning. CognigyScript can't read agent settings either.
+- The agent name can't contain `\ / : * ? " < > | ¥` outside CognigyScript.
+
+## More information
+
+- [Input](/ai/agents/develop/ai-agent-memory/input)
+- [Context](/ai/agents/develop/ai-agent-memory/context)
+- [Profile](/ai/agents/develop/ai-agent-memory/profile)
+- [Guardrails](/ai/agents/develop/guardrails)
+- [CognigyScript](/ai/platform-features/cognigyscript)

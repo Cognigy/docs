@@ -1,0 +1,163 @@
+---
+title: Inject and notify API
+description: "Use inject and notify requests to send data from external processes to an active session."
+keywords: ['api', 'external processes', 'inject', 'notify', 'endpoint communication']
+---
+
+The _Inject_ and _Notify_ API requests handle external processes that need to communicate back to an active session in Cognigy. You can use these API requests when an agent needs to run external processes, for example, document analysis, outside of Cognigy before continuing the conversation. After the external process has concluded, it needs to trigger Cognigy.
+
+## Supported endpoints
+
+Support for inject and notify API requests depends on the endpoint. The following table shows which requests each endpoint supports:
+
+<Accordion title="Endpoint support for inject and notify">
+
+  | Endpoint | Inject | Notify |
+  | -------- | :----: | :----: |
+  | [8x8](/ai/agents/deploy/endpoint-reference/8x8) | ![supported](/_assets/icons/check-circle.svg) | ![supported](/_assets/icons/check-circle.svg) |
+  | [Azure Bot Service](/ai/agents/deploy/endpoint-reference/azure-bot-services) | ![supported](/_assets/icons/check-circle.svg) | ![supported](/_assets/icons/check-circle.svg) |
+  | [Bandwidth](/ai/agents/deploy/endpoint-reference/bandwidth)<sup><a href="#footnote1">1</a></sup> | ![supported](/_assets/icons/check-circle.svg) | ![supported](/_assets/icons/check-circle.svg) |
+  | [Facebook (Meta) Messenger](/ai/agents/deploy/endpoint-reference/facebook-messenger) | ![supported](/_assets/icons/check-circle.svg) | ![supported](/_assets/icons/check-circle.svg) |
+  | [LINE Messenger](/ai/agents/deploy/endpoint-reference/line-messenger) | ![supported](/_assets/icons/check-circle.svg) | ![supported](/_assets/icons/check-circle.svg) |
+  | [REST](/ai/agents/deploy/endpoint-reference/rest)<sup><a href="#footnote5">5</a></sup> | ![supported](/_assets/icons/check-circle.svg) | ![not supported](/_assets/icons/x-mark.svg) |
+  | [RingCentral Engage](/ai/agents/deploy/endpoint-reference/ringcentral-engage) | ![supported](/_assets/icons/check-circle.svg) | ![supported](/_assets/icons/check-circle.svg) |
+  | [Slack](/ai/agents/deploy/endpoint-reference/slack) | ![supported](/_assets/icons/check-circle.svg) | ![supported](/_assets/icons/check-circle.svg) |
+  | [Socket](/ai/agents/deploy/endpoint-reference/socketio) | ![supported](/_assets/icons/check-circle.svg) | ![supported](/_assets/icons/check-circle.svg) |
+  | [Sunshine Conversations](/ai/agents/deploy/endpoint-reference/sunshine-conversations) | ![supported](/_assets/icons/check-circle.svg) | ![supported](/_assets/icons/check-circle.svg) |
+  | [Userlike](/ai/agents/deploy/endpoint-reference/userlike)<sup><a href="#footnote2">2</a></sup> | ![supported](/_assets/icons/check-circle.svg) | ![supported](/_assets/icons/check-circle.svg) |
+  | [Cognigy Voice](/ai/agents/deploy/endpoint-reference/voice-gateway)<sup><a href="#footnote3">3</a></sup> | ![supported](/_assets/icons/check-circle.svg) | ![supported](/_assets/icons/check-circle.svg) |
+  | [Voice Copilot](/ai/agents/deploy/endpoint-reference/voice-copilot) | ![supported](/_assets/icons/check-circle.svg) | ![not supported](/_assets/icons/x-mark.svg) |
+  | [Webchat](/ai/agents/deploy/endpoint-reference/webchat) | ![supported](/_assets/icons/check-circle.svg) | ![supported](/_assets/icons/check-circle.svg) |
+  | [Webhook](/ai/agents/deploy/endpoint-reference/webhook)<sup><a href="#footnote4">4</a></sup> | ![supported](/_assets/icons/check-circle.svg) | ![supported](/_assets/icons/check-circle.svg) |
+  | [WhatsApp](/ai/agents/deploy/endpoint-reference/whatsapp) | ![supported](/_assets/icons/check-circle.svg) | ![supported](/_assets/icons/check-circle.svg) |
+  | [Workplace](/ai/agents/deploy/endpoint-reference/workplace-by-fb) | ![supported](/_assets/icons/check-circle.svg) | ![supported](/_assets/icons/check-circle.svg) |
+  | [Zoom Contact Center](/ai/agents/deploy/endpoint-reference/zoom)<sup><a href="#footnote5">5</a></sup> | ![supported](/_assets/icons/check-circle.svg) | ![not supported](/_assets/icons/x-mark.svg) |
+
+</Accordion>
+
+## Inject
+
+An inject API request sends text and data from an external service to a flow. This approach allows you to convert them into complex information, for example, into lists and galleries, and then send it to the user through the endpoint<sup><a href="#footnote5">5</a></sup>. You can send a simple message to your flow, for example, `makeList`, along with the data from an external API request, and use the nodes in the flow to recognize the message and send a list to the user with information from an external API.
+
+## Notify
+
+A notify API request sends text or data to the user through the endpoint. With this approach, the user receives the text or data from the external API without any additional flow logic.
+
+## How to use inject and notify
+
+You can use the [HTTP Request node](/ai/agents/develop/node-reference/service/http-request) or [Code node](/ai/for-developers/code/overview) to trigger external processes through the Cognigy API and pass the necessary data to the inject and notify API requests in addition to the specific external payload.
+
+### Inject and notify API URLs
+
+For the inject and notify API methods, use the endpoint service for the API URL. You can find your endpoint URL and URL token in the [endpoint settings](/ai/agents/deploy/endpoints/overview) under the **Endpoint URL** field or **Config URL** field, for Webchat endpoints. The API routes are:
+
+- Notify: `{EndpointURL}/notify/{URLToken}`
+- Inject: `{EndpointURL}/inject/{URLToken}`
+
+For example, if your endpoint URL is `https://endpoint-trial.cognigy.ai/4e5e2f01110c935fff81ec54bbce12c175b831d8105dc69face36a8983feexxx`, the base URL is `https://endpoint-trial.cognigy.ai` and URL token is `4e5e2f01110c935fff81ec54bbce12c175b831d8105dc69face36a8983feexxx`. In this case, the API routes are:
+
+- Notify: `https://endpoint-trial.cognigy.ai/notify/4e5e2f01110c935fff81ec54bbce12c175b831d8105dc69face36a8983feexxx`
+- Inject: `https://endpoint-trial.cognigy.ai/inject/4e5e2f01110c935fff81ec54bbce12c175b831d8105dc69face36a8983feexxx`
+
+### Payload
+
+You can retrieve the necessary data for the inject and notify payload from the [input object](/ai/agents/develop/ai-agent-memory/input) with [CognigyScript](/ai/platform-features/cognigyscript), as follows:
+
+| Payload parameter | CognigyScript  |
+|-------------------|----------------|
+| text              | ci.text        |
+| data              | ci.data        |
+| sessionId         | ci.sessionId   |
+| userId            | ci.userId      |
+| URLToken          | ci.URLToken    |
+
+### Session requirements
+
+Most endpoints need an active session. Keep the following in mind:
+
+* Include the `sessionId` in every inject request. For notify requests, include it for all endpoints except Facebook (Meta) Messenger, WhatsApp, and Workplace.
+* For Facebook (Meta) Messenger, WhatsApp, and Workplace, Cognigy doesn't check for an active session and reaches the user by the `userId`. Meta's messaging rules still apply, for example, the [Messenger Platform policy](https://developers.facebook.com/documentation/business-messaging/messenger-platform/policy) and the [WhatsApp Business Messaging Policy](https://whatsappbusiness.com/policy/).
+* For Cognigy Voice and Bandwidth endpoints, the call must still be active. Otherwise, the request fails.
+* For Socket and Webchat endpoints, the request can still succeed for some time after the user disconnects, but the user might not receive the message. After that, the request fails with a `400` error.
+* For 8x8, Azure Bot Service, LINE, REST, RingCentral Engage, Slack, Sunshine Conversations, Userlike, Voice Copilot, Webhook, and Zoom Contact Center endpoints, the user must have sent a message in the session within the last 24 hours. Otherwise, the request fails with a `404` error. Each inject or notify request restarts this period.
+
+### Response format
+
+Requests to the endpoint service URLs, `{EndpointURL}/inject/{URLToken}` and `{EndpointURL}/notify/{URLToken}`, return a plain-text reply when the request succeeds. For inject requests, the reply is `Message was sent to AI for Flow processing`. For notify requests, the reply is `Successfully sent message to user`. A malformed request returns a `400` error with a JSON body. If a transformer returns a falsy value, the reply is `200` with a JSON body. These URLs ignore the `Accept` header.
+
+The REST API routes for inject and notify, `POST /new/v2.0/endpoint/inject` and `POST /new/v2.0/endpoint/notify`, also return a plain-text reply by default. Some integrations require JSON. To receive the reply in another format, set the `Accept` header in the request to the REST API route. For all supported `Accept` values, see [Response format](/api-reference/about#response-format).
+
+The shape of the reply depends on the `Accept` value:
+
+| `Accept` header value | Reply |
+|-----------------------|-------|
+| `application/json` | A JSON string, not an object. Your client must parse the body as a JSON value. |
+| `application/hal+json`, `application/xml`, `text/xml`, `text/csv` | An object with a `message` property. |
+
+For the REST API routes, authenticate with an API key in the `X-API-Key` header and send the `URLToken` in the request body. For example:
+
+```bash
+# Send an inject request to the REST API and receive the reply as JSON
+curl -X POST "https://api-trial.cognigy.ai/new/v2.0/endpoint/inject" \
+  -H "X-API-Key: {APIKey}" \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{"URLToken": "{URLToken}", "userId": "user-id", "sessionId": "session-id", "text": "makeList", "data": {}}'
+```
+
+Response:
+
+```text
+Content-Type: application/json
+
+"Message was sent to AI for Flow processing"
+```
+
+### HTTP error codes
+
+When inject or notify API requests fail, the API returns one of the following HTTP error codes:
+
+| HTTP error code | Description                                                                                  |
+|-------------|----------------------------------------------------------------------------------------------|
+| 400         | The request is malformed. For example, `text` and `data` are both missing in a notify request. <br /> This code also applies in the following cases: <br /> - The user's connection can't be found. This affects Socket and Webchat requests some time after the user disconnects, and Cognigy Voice inject requests after the call has ended. <br /> - You send a notify request to an endpoint that supports only inject, such as REST. If no session exists, this request returns `404` instead. |
+| 404         | The endpoint associated with the URL token wasn't found, or no active session exists for the user. Verify that the URL token is correct and that the endpoint exists. Also check that the user has talked to the agent and that the session hasn't expired. For Cognigy Voice notify requests and Bandwidth inject and notify requests, this code also applies when the call has ended. |
+| 409         | **Async Mode** is turned off for the Bandwidth endpoint. Turn on **Async Mode** in the endpoint settings. |
+| 500         | An internal server error occurred. Try again later or contact [Cognigy technical support](/help/get-help) if the issue persists. |
+
+For the REST API routes, `400` errors follow the `Accept` header: the endpoint returns the error message in the requested format. The `404` error for an ended Cognigy Voice or Bandwidth call and the `409` error also follow the `Accept` header. All other `404` errors and all `500` errors have an empty body.
+
+## Inject and notify in transformers
+
+There are cases where you don't have control over the payload that the external process sends to the inject or notify API requests. In these cases, you can use the [inject](/ai/for-developers/transformers/inject-transformer) or [notify](/ai/for-developers/transformers/notify-transformer) transformers to change the request and extract the necessary parameters from the request body before calling the actual notify or inject API.
+
+## More information
+
+- [Inject transformer](/ai/for-developers/transformers/inject-transformer)
+- [Notify transformer](/ai/for-developers/transformers/notify-transformer)
+
+---
+
+<span style={{ fontSize: "0.8rem" }}>
+  <sup id="footnote1">1</sup> Turn on the **Async Mode** setting in the endpoint settings. Otherwise, inject and notify requests fail with a `409` error. The call must also still be active.
+</span>
+<br />
+
+<span style={{ fontSize: "0.8rem" }}>
+  <sup id="footnote2">2</sup> Inject and notify requests work only with the **Unified Messaging** API version. The **Live Chat** version doesn't support them.
+</span>
+<br />
+
+<span style={{ fontSize: "0.8rem" }}>
+  <sup id="footnote3">3</sup> The call must still be active.
+</span>
+<br />
+
+<span style={{ fontSize: "0.8rem" }}>
+  <sup id="footnote4">4</sup> Specify the **Webhook URL** in the endpoint settings. Cognigy sends the output to this URL.
+</span>
+<br />
+
+<span style={{ fontSize: "0.8rem" }}>
+  <sup id="footnote5">5</sup> The flow runs, but its output isn't sent to the user, because this endpoint can reply only to incoming requests.
+</span>
+<br />

@@ -1,0 +1,46 @@
+---
+title: "Simulation mode"
+sidebarTitle: "Simulation"
+keywords: ['debug mode', 'simulator', 'interaction panel', 'test agents']
+description: "Learn how to use Simulation mode to test agents in the interaction panel."
+---
+
+With _Simulation_ mode, you can simulate conversations for your LLM-based agents using [predefined scenarios](/ai/agents/test/simulator/scenarios). Use it to test and debug the behavior of your agent in various situations without real user input.
+
+## Restrictions
+
+- Simulation mode requires **Advanced mode**.
+- Multivariate simulations aren't supported. This mode runs single simulations only. To compare variants, run a [multivariate simulation](/ai/agents/test/simulator/simulations) in the Simulator.
+
+## How to use simulation mode
+
+To open simulation mode, click the ![simulation](/_assets/icons/black-and-white/simulation.svg) tab in the [interaction panel](/ai/agents/test/interaction-panel/overview). The mode is labeled **Simulator**. In the **Select scenario** list, select the scenario that you want to simulate. Then click **Run simulation**.
+
+The simulation of the selected scenario starts with the following predefined settings:
+
+- The simulation runs against the agent or flow that is open in the interaction panel, using the locale and snapshot that you selected there.
+- A scenario runs only against the target type it was created from. You can't run a flow scenario against an agent, or the reverse. A scenario's goal criteria aren't supported for agents. If a scenario can't run, **Run simulation** is disabled and the interaction panel shows the reason.
+- The simulation runs once. You can't change this.
+- The simulation uses the **Use mocks** setting of the interaction panel. If mocking is activated, Nodes that have mock code run the mock code instead of their original logic.
+- The simulation uses the [default LLM](/ai/agents/develop/gen-ai-and-llms/other-operations#set-a-model-as-default) selected on the **Large Language Models** page if it supports the Simulator. Otherwise, Cognigy uses the platform-provided LLM. If no LLM is available, the simulation doesn't start.
+
+While the simulation runs, the exchanged messages appear in the interaction panel. For agents, the **Tracing** tab also fills turn by turn. To stop the simulation, click **Stop simulation**. The run stays available, and the interaction panel shows its results as soon as you stop the simulation.
+
+When the simulation finishes, the interaction panel shows the results: whether the persona accomplished the mission, which success criteria it met, and the sentiment. If the results take too long to arrive, the interaction panel shows a warning and stops following the run. The simulation continues, so you can check its results later in the Simulator.
+
+## Troubleshooting
+
+| **Message**                                                                              | **Description**                                                                                              | **How to resolve**                                                                                                                                                                             |
+|------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `This scenario was created from a Flow and cannot be run against an Agent.` | The selected scenario was created from a flow, but an agent is open. | Select a scenario created from the agent, or open a flow. |
+| `This scenario was created from an Agent and cannot be run against a Flow.` | The selected scenario was created from an agent, but a flow is open. | Select a scenario created from the flow, or open the agent. |
+| `This scenario has goal criteria, which aren't supported for Agents yet. Run it against a Flow or remove its goals.` | The scenario has goal criteria and an agent is open. | Run the scenario against a flow, or remove its goal criteria. |
+| `The simulated conversation ended, but its results took too long to arrive. Check the Simulator for them later.` | The results didn't arrive within 10 minutes. | Open the [Simulator](/ai/agents/test/simulator/overview) to see the results later. |
+| `The simulated conversation ended, but its results could not be loaded. Check the Simulator for them later.` | The interaction panel couldn't read the results. | Open the [Simulator](/ai/agents/test/simulator/overview) to see the results later. |
+| `Unable to run simulation`                                                               | The simulation didn't start. For example, no LLM in the Project supports the Simulator.                      | Read the details in the message. If no LLM is available, configure an LLM that supports the Simulator and set it as the default on the **Large Language Models** page.                         |
+| `Could not connect to run the simulation. Please try again.`                             | The selected Snapshot doesn't contain the open agent or flow, or the selected Locale.                                  | Select a Snapshot that contains the agent or flow and the Locale, or use the current version. Then run the simulation again.                                                                |
+
+## More information
+
+- [Simulator](/ai/agents/test/simulator/overview)
+- [interaction panel](/ai/agents/test/interaction-panel/overview)

@@ -1,0 +1,129 @@
+---
+title: Live follow
+keywords: ['live follow', 'real-time monitoring', 'user tracking', 'debugging', 'agent testing', 'flow testing', 'conversation monitoring', 'real-time debugging', 'follow user', 'user ID']
+seo:
+  metatags:
+    description: >-
+      Live follow mode in the interaction panel lets you watch a user's
+      conversation with an agent or a Flow in real time, so you can debug it
+      while it happens.
+---
+
+import { AutoplayVideo } from '/snippets/autoplay-video.jsx'
+
+The _Live follow_ mode provides a real-time view of a user's conversation with an agent or a [Flow](/ai/agents/develop/projects-and-flows/overview), enabling you to debug conversations that run through an [Endpoint](/ai/agents/deploy/endpoints/overview) while they happen.
+
+Key advantages include:
+
+- **Real-time debugging.** See the user's messages and the agent's replies as they happen.
+- **Agent and Flow support.** Follow conversations with an agent or a Flow through Webchat, REST, and Voice Gateway Endpoints.
+- **Tracing.** With **Advanced mode** on, [trace](/ai/agents/test/interaction-panel/tracing) each turn of the followed conversation.
+
+## Prerequisites
+
+Before using Live follow, ensure the following:
+
+1. An [Endpoint](/ai/agents/deploy/endpoints/overview) configured for the agent or Flow.
+2. **Advanced mode** turned on in the interaction panel. For more information, see [Advanced mode](/ai/agents/test/interaction-panel/overview#advanced-mode).
+3. The `followUser.read` right. For more information, see [Members](/ai/administer/access/members). Without this right, **Live follow** doesn't appear in the interaction panel.
+
+## Restrictions
+
+- Live follow mode doesn't display human agent messages.
+- Live follow mode uses the [Endpoint](/ai/agents/deploy/endpoints/overview) from the monitored conversation and doesn't use the [interaction panel settings](/ai/agents/test/interaction-panel/overview#configure-the-interaction-panel).
+- Live follow mode doesn't support conversations through an Endpoint that points to a [Snapshot](/ai/agents/deploy/snapshots), such as a production Snapshot Endpoint. You can still observe a Snapshot that you test from the interaction panel itself.
+- Live follow shows user messages, agent replies, and tool inputs and results in clear text, even when masking is on.
+
+## How to use
+
+To follow a user's conversation, start Live follow in the [interaction panel](/ai/agents/test/interaction-panel/overview). The interaction panel has no user picker, so you first need the user's ID and enter it manually.
+
+### Find the user ID
+
+You can find the user ID in one of the following ways:
+
+- Check the logs. Send a message in the chat you created through the Endpoint, for example, Webchat, Teams, or Slack. Then, in **Test > Logs**, search for `userId` in the logs with the message `[Webchat3] Received 'user' message` or `Received message from user`. If masking hides the user ID, define it yourself in Demo Webchat instead.
+- Set the user ID yourself in Demo Webchat. Add `?user=<user-id>` to the Demo Webchat URL. For details, see [Define the user ID manually](/webchat/demo#manually-define-the-user-id).
+
+### Start following
+
+<div style={{display: 'flex', flexWrap: 'wrap', gap: '32px', alignItems: 'flex-start', margin: 0}}>
+<div style={{flex: '1 1 320px', display: 'flex', flexDirection: 'column', gap: '8px', margin: 0}}>
+
+1. In the interaction panel header, select the agent or Flow that the user talks to.
+2. Turn on **Advanced mode** with the flask icon in the header or in the settings.
+3. In the mode switcher, select ![Live follow icon](/_assets/icons/black-and-white/live-follow-interaction-panel.svg) **Live follow**. The mode switcher shows this mode as an icon only.
+4. In the **Live follow** card, enter the user ID in the **Enter User ID...** field.
+5. Click **Start following**.
+
+The card title changes to **Now following**, and the user's conversation appears below the card as it happens. To stop, click **Stop following**.
+
+</div>
+
+<div style={{flex: '0 0 auto', maxWidth: '100%', margin: 0}}>
+<AutoplayVideo src="https://docscognigyassets.blob.core.windows.net/assets/live-follow-agents-demo-v3.mp4" title="Live follow in the interaction panel" label="The interaction panel while a user selects Live follow, enters a user ID, and starts following. The user's question and the agent's reply appear in the transcript as they happen. The user then stops following." height={520} align="center" buttonPosition="right" buttonSize={26} buttonBottom={48} flush />
+</div>
+
+</div>
+
+Expand a section to learn more about Live follow.
+
+<AccordionGroup>
+  <Accordion title="Live follow card">
+
+    | UI element | Description |
+    |------------|-------------|
+    | **Live follow** | Appears as the card title before you start. The card explains that you can watch a real conversation as it happens. |
+    | **Enter User ID...** | Accepts the user ID. The interaction panel trims extra spaces. |
+    | **Start following** | Starts following the user. The button stays disabled while the field is empty. |
+    | **Now following** | Appears as the card title while you follow a user. The card shows the user ID. |
+    | **Stop following** | Stops following the user. The transcript stays in the interaction panel. The user ID field and **Start following** move to the bottom of the panel. |
+    | **Could not start live-follow** | Appears as a message if the interaction panel can't start the follow. Check the user ID and the [prerequisites](#prerequisites), then try again. |
+
+  </Accordion>
+
+  <Accordion title="Behavior with agents">
+
+    A turn can involve more than the agent. Live follow groups the following cases into one turn:
+
+    - The agent calls a Flow tool.
+    - The agent hands off to a Flow.
+    - The agent runs a Pre-Turn Flow.
+
+    When an agent hands off to a Flow, you see the card for the agent first, then the card for the Flow.
+
+  </Accordion>
+
+  <Accordion title="Changes to mode, user, or target">
+
+    - **Switch to another mode.** The interaction panel shows a notice. Any action in the new mode ends the current session and starts a new one.
+    - **Follow a different user.** If you follow user A, stop, and then follow user B, the interaction panel shows no messages from user A.
+    - **Select a different target.** If you select a different agent or Flow, the interaction panel returns to **Chat** mode, clears the transcript, and ends the follow.
+    - **Live follow becomes unavailable.** If you turn off **Advanced mode** or lose the `followUser.read` right, the interaction panel returns to **Chat** mode and stops following.
+
+  </Accordion>
+</AccordionGroup>
+
+## Example
+
+The following video shows how to follow a voice conversation with a Flow in Live follow:
+
+<iframe
+  width="500"
+  height="313"
+  style={{ border: "1px solid #ccc", borderRadius: "12px" }}
+  src="https://www.youtube.com/embed/y9AgA6eAgjk"
+  title="Voice conversation with a Flow in Live follow"
+  frameborder="0"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+  referrerpolicy="strict-origin-when-cross-origin"
+  allowfullscreen
+  class="centered-iframe"
+></iframe>
+
+## More information
+
+- [Interaction panel](/ai/agents/test/interaction-panel/overview)
+- [Tracing](/ai/agents/test/interaction-panel/tracing)
+- [Logs](/ai/agents/test/logs)
+- [Members](/ai/administer/access/members)
