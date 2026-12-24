@@ -1,0 +1,94 @@
+---
+title: Logic
+keywords: ['logic nodes', 'flow control', 'conditional logic', 'if node', 'flow execution']
+sidebarTitle: Logic nodes
+---
+
+Logic nodes allow you to customize your flow's behavior. You can use them to control which parts of the flow should run based on conditions or integrate with other flows.
+
+<CardGroup cols={3}>
+  <Card
+    title="Add to Context"
+    href="/ai/agents/develop/node-reference/logic/add-to-context"
+  >
+    Use the Add to Context node to store information in the [Context](/ai/agents/develop/ai-agent-memory/context) object and use this information throughout the session.
+  </Card>
+  <Card
+    title="Copy data to context"
+    href="/ai/agents/develop/node-reference/logic/copy-data-to-context"
+  >
+    The Copy Data to Context node copies the contents of the Input `data` object into the [Context](/ai/agents/develop/ai-agent-memory/context) object.
+  </Card>
+  <Card
+    title="Execute flow"
+    href="/ai/agents/develop/node-reference/logic/execute-flow"
+  >
+    Use the Execute Flow node to execute another flow and return to the initial flow afterward.
+  </Card>
+  <Card
+    title="Go to"
+    href="/ai/agents/develop/node-reference/logic/go-to"
+  >
+    Use the Go To node to switch between flows or between nodes.
+  </Card>
+  <Card
+    title="If"
+    href="/ai/agents/develop/node-reference/logic/if"
+  >
+    The If node evaluates a condition statement and triggers either the Then or Else child nodes.
+  </Card>
+  <Card
+    title="Interval"
+    href="/ai/agents/develop/node-reference/logic/interval"
+  >
+    Use the Interval node to add a minimal interval before other nodes are executed.
+  </Card>
+  <Card
+    title="Lookup"
+    href="/ai/agents/develop/node-reference/logic/lookup"
+  >
+    The Lookup node acts as a switch between different options. Based on the input value, the node executes one of the options.
+  </Card>
+  <Card
+    title="Once"
+    href="/ai/agents/develop/node-reference/logic/once"
+  >
+    Once nodes limit the flow execution after them to once per session, for example, for greetings or database requests.
+  </Card>
+  <Card
+    title="Remove from Context"
+    href="/ai/agents/develop/node-reference/logic/remove-from-context"
+  >
+    The Remove from Context node removes information from the [Context](/ai/agents/develop/ai-agent-memory/context) object.
+  </Card>
+  <Card
+    title="Sleep"
+    href="/ai/agents/develop/node-reference/logic/sleep"
+  >
+    The Sleep node pauses the flow execution for a period you define.
+  </Card>
+  <Card
+    title="Stop and return"
+    href="/ai/agents/develop/node-reference/logic/stop-and-return"
+  >
+    The Stop and Return node stops the flow execution and returns to the Start node.
+  </Card>
+  <Card
+    title="Switch Locale"
+    href="/ai/agents/develop/node-reference/logic/switch-locale"
+  >
+    The Switch Locale node changes [locales](/ai/platform-features/translation-and-localization/localization) during a conversation, for example, based on language detection or user region.
+  </Card>
+  <Card
+    title="Think"
+    href="/ai/agents/develop/node-reference/logic/think"
+  >
+    Use the Think node to inject a text into the Start node, for example, to restart the flow, with specific data, text, or intent.
+  </Card>
+  <Card
+    title="Wait for Input"
+    href="/ai/agents/develop/node-reference/logic/wait-for-input"
+  >
+    The Wait for Input node halts the flow execution until the user input is received.
+  </Card>
+</CardGroup>

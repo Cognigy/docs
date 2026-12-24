@@ -1,0 +1,67 @@
+---
+title: Mute speech input
+keywords: ['voice gateway', 'mute']
+seo:
+  metatags:
+    description: >-
+      The Cognigy Voice Mute Speech Input node allows you to control when speech
+      input is collected in your Flow, preventing interruptions and ensuring a
+      smoother conversation experience, especially in xApp Flows. By enabling or
+      disabling speech gathering as needed, you can maintain better control and
+      create a seamless workflow in your application.
+---
+
+## Description
+
+This node controls when speech and Dual-Tone Multi-Frequency (DTMF) user inputs can be collected in your flow.
+It prevents speech and DTMF interruptions in specific cases, such as [xApp flows](/xApps/overview), allowing for a smoother conversation experience.
+By enabling or disabling parameters in this node as needed,
+you can maintain better control and ensure a seamless workflow in your application.
+
+## Parameters
+
+<Warning>
+  Do not turn off a speech user input throughout the call to receive additional messages from the user,
+  especially when the AI Agent needs to send multiple messages with time gaps in between.
+</Warning>
+
+  | Parameter         | Type   | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+  |-------------------|--------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+  | Mute Speech Input | Toggle | Disables speech input recognition for the current call. By default, the parameter is deactivated, allowing the nodes below the Mute Speech Input node to accept speech inputs.<br/><br/>When this parameter is activated, the nodes below the Mute Speech Input node don't accept speech inputs or digits as the answer. It affects all speech inputs made through the following nodes:<ul><li>nodes with Set Activity Parameters</li><li>Say and Play nodes with enabled barge-in can no longer be interrupted</li><li>Question and Optional Question nodes</li></ul> |
+  | Mute DTMF Input   | Toggle | Disables DTMF input recognition for the current call. By default, this parameter is deactivated, allowing the nodes below the Mute Input node to accept DTMF inputs.<br/><br/>When this parameter is activated, the nodes below the Mute DTMF Input node don't accept DTMF inputs. This parameter affects all DTMF inputs made through the following nodes:<ul><li>nodes with Set Activity Parameters</li><li>DTMF and Play nodes with the enabled DTMF parameter can no longer be interrupted</li></ul>                                                               |
+
+## Examples
+
+<AccordionGroup>
+  <Accordion title="Mute speech input example">
+
+    You can control when speech input is accepted or not in the flow:
+
+    1. Say node: `Hello, you will receive an xApp`.
+    2. xApp: Init Session node.
+    3. Mute Speech Input (enabled).
+    4. Question node: `Please rate your experience with the xApp on a scale of 1 to 5`.<br/>When the Mute Node STT is enabled, the Question node will not accept speech inputs or digits as the answer. The user must provide the rating through other means, such as selecting a number using buttons or typing the response. This process ensures that the speech gathering is temporarily turned off during the rating question to avoid unintended interference from background speech.
+    5. Mute Node STT (disabled).
+
+    After the rating question, the Mute Node STT is disabled, allowing the subsequent nodes to accept speech inputs normally.
+  </Accordion>
+
+  <Accordion title="Mute DTMF input example">
+
+    You can control when DTMF input is accepted or not in the flow:
+
+    1. Say node: `Welcome to the interactive menu`.
+    2. xApp: Init Session node.
+    3. Mute DTMF Input (enabled).
+    4. Question node: `Please select an option from the menu using your keypad`. <br/>When the Mute DTMF Input node is enabled, the Question node will not accept DTMF inputs. Users must interact with the menu using other means, such as speech recognition or selecting options through buttons or touchscreen. This prevents unintended DTMF input interference while speech recognition or other input methods are active.
+    5. Mute DTMF Input (disabled).
+
+    After the menu interaction, the Mute DTMF Input node is disabled, allowing subsequent nodes to accept DTMF inputs normally.
+  </Accordion>
+</AccordionGroup>
+
+## More information
+
+- [Generic Mute Speech Input node](/ai/agents/develop/node-reference/voice/voice-gateway/mute-speech-input)
+- [xApps](/ai/agents/develop/node-reference/xApp/overview)
+- [xApp nodes](/ai/agents/develop/node-reference/xApp/overview)

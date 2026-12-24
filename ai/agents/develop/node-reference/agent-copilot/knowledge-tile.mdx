@@ -1,0 +1,103 @@
+---
+title: 'Copilot: Knowledge tile'
+description: "Use the Copilot Knowledge Tile node to surface knowledge base answers and sources for human agents."
+keywords: ['agent copilot', 'knowledge tile', 'knowledge base', 'knowledge search', 'llm']
+---
+import AiKnowledgeAiTags from '/snippets/ai/knowledge-ai/tags.mdx'
+import AiNodesForwarder from '/snippets/ai/nodes/forwarder.mdx'
+
+
+## Description
+
+This node provides potential answers to human agents regarding customer questions.
+The node creates an [Agent Copilot widget](/agent-copilot/configure/nodes) that consists of a search bar and a response form.
+Additionally, it provides meta-source links,
+information about the files from which knowledge was derived and hints for further questions.
+The human agent uses the search bar to access a knowledge base and find information to respond to customer queries.
+Responses are generated based on a Large Language Model (LLM) via Knowledge AI.
+The node uses the [inject API](/ai/agents/deploy/endpoints/inject-and-notify) to update the widget.
+
+Before using the Copilot: Knowledge Tile node, configure the LLM provider in the [Settings](/ai/agents/develop/gen-ai-and-llms/llms) and select the appropriate model from the [supported model list](/ai/agents/develop/gen-ai-and-llms/model-support-by-feature).
+This node supports models with the LLM Prompt node and the Search Extract Output node features.
+
+To set up the Copilot: Knowledge Tile node, you need two nodes for the flow configuration: one to initiate the knowledge search process and the second one to execute it.
+Additionally, to prevent the content of other widgets from updating during the node's operation,
+move the nodes under the Else child node of the If node.
+For more information, refer to the [Configuration](#configuration) section.
+
+## Restrictions
+
+- The Copilot: Knowledge Tile node doesn't support the [NiCE CXone AAH Endpoint](/agent-copilot/deploy/nice-aah). You can still add the node to a flow that uses this endpoint, but the node is skipped during flow execution without breaking the flow.
+
+## Parameters
+
+<AccordionGroup>
+  <Accordion title="General settings">
+    | Parameter       | Type          | Description                                                          |
+    |-----------------|---------------|----------------------------------------------------------------------|
+    | Tile ID         | CognigyScript | The ID that you created in the Agent Copilot configuration.             |
+    | Knowledge Store | Select        | Select a store from the list to allow the node to retrieve the data. |
+  </Accordion>
+
+  <Accordion title="Enable copy to clipboard button">
+    <AiNodesForwarder/>
+  </Accordion>
+
+  <Accordion title="Search settings">
+    | Parameter                 | Type          | Description                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+    |---------------------------|---------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+    | Context-Aware Search      | Select        | Considering the transcript's context for the search. It allows an AI Agent to answer follow-up questions. You can select one of the following options:<ul><li>**On** — is the default option. When this parameter is enabled, it affects tokenization costs, which impact the amount of memory, computational power, and overall expenses needed for running an OpenAI or Azure OpenAI model.</li><li>**Off** — the setting is turned off.</li></ul> |
+    | Transcript Steps          | Indicator     | Number of prior transcript steps to use in a context-aware search. This parameter is active when the Context-Aware Search setting is enabled.                                                                                                                                                                                                                                                                                                        |
+    | Where to store the result | Select        | The storage for the search results. Select a storage:<ul><li>**default** — the content will be stored in the Input object (`input.knowledgeSearch`).</li><li>**Input** — the content will be stored in the Input object.</li><li>**Context** — the content will be stored in the Context.</li></ul>                                                                                                                                                  |
+    | String to search for      | CognigyScript | The string to search for in the Knowledge Store. A default value is stored in `input.text`.                                                                                                                                                                                                                                                                                                                                                          |
+    | Source Tags               | CognigyScript | The tags serve to refine the scope of your knowledge search, allowing you to include only the most pertinent sections of the knowledge base and, as a result, improve the accuracy of search outputs. <br/><br/> Before specifying tags, ensure that they were provided during the creation of the Knowledge Sources. Add tags by specifying each tag separately and pressing **enter**. The maximum number of tags is 5.                              |
+
+    <AiKnowledgeAiTags/>
+  </Accordion>
+
+  <Accordion title="Error handling">
+    | Parameter                      | Type   | Description                                                                                                                                                                                                                                                                                                                                                                                                              |
+    |--------------------------------|--------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+    | Select Error Handling Approach | List | Sets how flow execution behaves if the AI Agent throws an error. You can select one of the following options:<ul><li>**Stop Flow Execution** — terminates the current flow execution.</li><li>**Continue Flow Execution** — allows the flow to continue executing, bypassing the error and proceeding to the next steps.</li><li>**Go to Node** — redirects flow execution to a specific node, which can be useful for error recovery or customized error handling.</li></ul> |
+    | Error Message (optional)       | Text   | This parameter appears when you select **Continue Flow Execution** in **Select Error Handling Approach**. Add a message to output if the AI Agent fails.                                                                                                                                                                                                                                                                                                                                                                               |
+    | Select Flow                    | List | This parameter appears when you select **Go to Node** in **Select Error Handling Approach**. Sets the flow that includes the node to which you want to redirect flow execution.                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+    | Select Node                    | List | This parameter appears when **Go to Node** in **Select Error Handling Approach** is selected. Sets the node to which you want to redirect flow execution.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+  </Accordion>
+</AccordionGroup>
+
+## Configuration
+
+<Accordion title="Configure the Copilot: Knowledge tile widget">
+  To use the Copilot: Knowledge AI widget, configure the following flow:
+
+  1. Add an **If** node. 
+  2. Open the **If** node editor. 
+  3. In the **Condition** field, specify the following condition: `input.data._cognigy._agentAssist.payload.tileId === "tile-id"`, where `tile-id` is a Knowledge tile ID that you created in the Agent Copilot configuration via API. 
+  4. In the **Knowledge Store** field, select the source that you want to use for searching knowledge. 
+  5. Below the **Then** child node, place the **Copilot: Knowledge Tile** node. 
+  6. Below the **Else** child node, add the other Copilot tile nodes. This step is necessary to ensure that the content of these nodes does not get updated during the operation of the **Copilot: Knowledge Tile** node.
+  7. Below the **Copilot: Knowledge Tile** node and other tile nodes, place the **Once** child node. 
+  8. Below the **On First Time** child node, add a duplicate of the **Copilot: Knowledge Tile** node.
+
+  <Check>
+    If the flow is not working or issues arise with the Knowledge Source, try creating a new Agent and running the flow in it.
+  </Check>
+
+  <Frame>
+    <img src="/_assets/ai/develop/node-reference/agent-copilot/knowledge-tile-flow.webp" alt="Knowledge Tile Flow configuration with If, Once, and Knowledge Tile nodes" style={{ width: 'auto' }} />
+  </Frame>
+
+  Test your flow by using a [Demo Webchat](/webchat/demo) in the Webchat Endpoint. You can use Live Agent as a handover provider or any other available provider.
+
+  <Frame>
+    <img src="/_assets/ai/develop/node-reference/agent-copilot/knowledge-tile-example.png" alt="Knowledge Tile widget showing search results in Agent Copilot" style={{ width: 'auto' }} />
+  </Frame>
+</Accordion>
+
+## More information
+
+- [Copilot: Transcript Tile](/ai/agents/develop/node-reference/agent-copilot/transcript-tile)
+- [Copilot: Sentiment Tile node](/ai/agents/develop/node-reference/agent-copilot/sentiment-tile)
+- [Copilot: Identity Tile](/ai/agents/develop/node-reference/agent-copilot/identity-tile)
+- [Agent Copilot nodes](/ai/agents/develop/node-reference/agent-copilot/overview)
+- [Agent Copilot](/agent-copilot/overview)

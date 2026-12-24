@@ -1,0 +1,66 @@
+---
+title: Global outbound routes
+sidebarTitle: Global outbound routes
+keywords: ['global resources', 'outbound call routing', 'outbound routes', 'admin center', 'carrier', 'telephony']
+seo:
+  metatags:
+    description: >-
+      Global outbound routes select the carrier for outbound calls at organization level, based on the dialed number.
+---
+
+_Global outbound routes_ are [outbound routes](/ai/administer/access/speech-and-telephony#outbound-call-routing) at [organization level](/ai/administer/access/admin-center/global-resources/overview). A route selects the carrier for outbound calls based on the dialed number.
+
+## Prerequisites
+
+- Have the `admin` [global role](/ai/administer/access/admin-center/access-control).
+- Have voice features activated for your organization.
+
+## How routes work
+
+Each route has a default carrier and rules. A rule maps a digit pattern to one or more carriers. The first matching rule wins. If no rule matches, the route uses its default carrier. For how digit patterns match, see [Outbound call routing](/ai/administer/access/speech-and-telephony#outbound-call-routing).
+
+## Work with global outbound routes
+
+In the Admin Center, go to **Resources > Outbound Call Routing**. You can add, edit, and delete global routes.
+
+The route settings are the same as for project-level routes. For details, see [Create a route](/ai/administer/access/speech-and-telephony#create-a-route).
+
+## Activate and deactivate a global route
+
+Your organization can have one active global route at a time. Activating a route deactivates the other global route.
+
+A route is in one of these states:
+
+- **In use** — the route handles outbound calls.
+- **Overridden** — the route is active, but another route outranks it. For example, a global route is overridden in a project that has its own route.
+- **Inactive** — the route isn't used.
+
+To activate a route:
+
+1. Open the row menu of the route.
+2. Click **Activate**.
+3. Confirm the dialog. If another route is in use, the dialog names the route that stops being used.
+
+A notification confirms the change and lists the routes that were deactivated.
+
+Alternatively, turn on the **Active** toggle in the route settings and click **Save changes**.
+
+To deactivate a route, open its row menu and click **Deactivate**.
+
+## Assign a global route to projects
+
+A global route is available only in the projects you assign it to. In the **Assigned to Projects** section of the route settings, click **Add projects** and select the projects. For the steps, see [Assign global resources to projects](/ai/administer/access/admin-center/global-resources/overview#assign-global-resources-to-projects).
+
+## Use in projects
+
+To see global routes in a project, go to **Manage > AI & Voice Providers > Telephony** and open the **Outbound call routing** tab. In a project, you can't edit or delete global routes. To change them, use the Admin Center.
+
+A project can have its own active route. A project route takes priority over an active global route.
+
+A project can also use a global route for itself only. In the route list, click **Activate for this project**. You can edit or delete the route only in the Admin Center.
+
+## See also
+
+- [Speech and telephony](/ai/administer/access/speech-and-telephony)
+- [Global carriers](/ai/administer/access/admin-center/global-resources/global-carriers)
+- [Global resources](/ai/administer/access/admin-center/global-resources/overview)

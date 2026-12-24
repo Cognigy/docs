@@ -1,0 +1,23 @@
+---
+title: Switch locale
+keywords: ['switch locale', 'localization', 'language detection', 'multilingual', 'flow locale']
+---
+## Description
+
+The Switch Locale node changes the [locale](/ai/platform-features/translation-and-localization/localization) of the flow during a conversation. It is common to use this node after language detection or based on the region of the user to execute a change to the conversational language or structure based on an assessment of the user's region or spoken language. 
+
+## Prerequisites
+
+- A [locale](/ai/platform-features/translation-and-localization/localization) must be configured in order to populate the options available for selection in the **Locale** list.
+
+## Parameters
+
+
+| Parameter         | Description                                                                                                |
+|-------------------|------------------------------------------------------------------------------------------------------------|
+| Use CognigyScript | Toggle to use CognigyScript to switch the locale using the locale reference ID in the **Locale** field.    |
+| Locale            | Select the locale to switch to or enter the locale reference ID if the **Use CognigyScript** is activated. |
+
+## Usage
+
+To switch the locale for the current execution, you need to use a [Think](/ai/agents/develop/node-reference/logic/think) node after the Switch Locale node. With this functionality, the current flow is triggered again, but the new locale is used.

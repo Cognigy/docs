@@ -1,0 +1,39 @@
+---
+title: Go to
+keywords: ['go to node', 'flow navigation', 'node jump', 'flow redirect']
+---
+## Description
+
+A Go To node permanently switches the conversation to a target flow. The target flow is executed immediately when this node is activated. The conversation doesn't automatically return to the flow where the Go To node was triggered.
+
+<Tip>
+  To switch back to the flow where the Go To node was triggered, add another Go To node or use the [Execute Flow node](/ai/agents/develop/node-reference/logic/execute-flow) instead.
+</Tip>
+
+<Accordion title="Using go to and execute flow together">
+  A Go To node overrides the execution of an Execute Flow node. If an Execute Flow node switches to a flow containing a Go To node, the Go To node stops the original execution and the session stays in the Go To node’s target flow. This action prevents the normal behavior of the Execute Flow node, which returns to the flow it is located in.
+</Accordion>
+
+## Parameters
+
+| Parameter   | Description                                                                                                                                                                                                                                                                                                                                            |
+|-------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Select Flow | Select the target flow that is switched to whenever the flow execution triggers the **Go To** node. To manually enter the Flow ID, click **Manual Input** and enter the Flow ID. Click ![target-flow](/_assets/icons/black-and-white/target-flow.svg) to open the target flow.                                                                              |
+| Select Node | Select the target node that is switched to whenever the flow execution triggers the **Go To** node. To manually enter the Node ID, click **Manual Input** and enter the Node ID. <br/><br/>A node must be set as an Entrypoint before it can be selected. To set any node as an Entrypoint, use the [Set Entrypoint](/ai/agents/develop/nodes/overview#set-nodes-as-entrypoints) parameter. |
+
+<AccordionGroup>
+  <Accordion title="Advanced">
+    | Parameter                | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+    |--------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+    | Execution Mode           | The Execution Mode determines the behavior of the Go To node. It can go to the target node and continue, or it can wait for input.                                                                                                                                                                                                                                                                                                                                                                                                                           |
+    | Optionally Injected Text | If the Execution Mode is set to **Go to Node and continue**, you can overwrite the text with which to continue here. If no text is specified, input.text is used.                                                                                                                                                                                                                                                                                                                                                                                            |
+    | Optionally Injected Data | If the Execution Mode is set to **Go to Node and continue**, you can overwrite the data with which to continue here. If no data is specified, input.data is used.                                                                                                                                                                                                                                                                                                                                                                                            |
+    | Parse Intents            | The user decides whether we should **parse intents** within the sub flow. This is disabled by default.<br/><br/>If the **Parse Intents** parameter is enabled, Cognigy NLU reparses the intents in the target flow, using either [input.text](/ai/agents/develop/ai-agent-memory/input#accessing-input-properties) or the Optionally Injected Text.<br/><br/>This parameter parses the input into the sub flow, and the NLU then scores this text using the available intents in the sub flow. This parameter doesn't score based on intents in the parent flow. |
+    | Parse Slots              | The user decides whether we should **parse slots** within the sub flow. This is disabled by default.<br/><br/>If the **Parse Slots** parameter is enabled, Cognigy NLU reparses the slots in the target flow, using either [input.text](/ai/agents/develop/ai-agent-memory/input#accessing-input-properties) or the Optionally Injected Text.<br/><br/>This parameter parses the input into the sub flow, and the NLU then scores this text using the available slots in the sub flow. This parameter doesn't score based on slots in the parent flow.           |
+    | Absorb Context           | If this parameter is enabled, the default Context of the target flow is applied to the current Context upon switching.                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+  </Accordion>
+
+  <Accordion title="Loops">
+    Cognigy checks how often a Go To node was activated without a user input in-between. The default setting for maximum loops is 4, but it is configurable for on-premises installations.
+  </Accordion>
+</AccordionGroup>

@@ -1,0 +1,196 @@
+---
+title: Mocking
+keywords: ['mocking', 'mock data', 'testing', 'test automation']
+seo:
+  metatags:
+    description: "Mocking is a Cognigy feature that allows you to mock data in nodes for testing different scenarios with your AI Agent."
+---
+
+
+_Mocking_ lets you change the behavior of a [node](/ai/agents/develop/nodes/overview) by replacing its logic with mock code without changing the original node settings. This approach allows you to keep the original flow logic and mock node behaviors to test specific flow conditions in the [Simulator](/ai/agents/test/simulator/overview), the [Interaction Panel](/ai/agents/test/interaction-panel/overview), and [endpoints](/ai/agents/deploy/endpoints/overview) without reconfiguring nodes.
+
+## Mocking AI Agent Tools
+
+For AI Agents, you can also mock tools. Edit a tool and go to the **Mock response** section. Toggle on **Mock this tool** and enter the JSON object the tool returns, for example, `{"result": "mocked order 42"}`. Save the tool.
+
+When mocking is on for the interface, a call to the tool returns the mock response instead of running the tool. To turn on mocking for an interface, see [How to use mocking](#how-to-use-mocking). When mocking is off, the tool runs as usual. Toggling off **Mock this tool** keeps the stored response.
+
+Mocking AI Agent tools applies to the Interaction Panel, Simulator runs, and endpoints, including voice calls. The A2A Server Endpoint never mocks tools. In environments where mocking of AI Agent tools isn't available, the **Use mocks** setting isn't offered for AI Agent targets. Flow targets aren't affected, and the stored setting is kept.
+
+On voice calls, node mocks also apply in the flow that an execute-tool-flow tool starts. A mocked execute-tool-flow tool doesn't start a flow. It returns its mock response instead.
+
+## Key benefits
+
+- **Testing Flexibility**. Replace any node's output or function without changing flow paths or production logic. To change the node's behavior, you can just activate mocking and add mock code.
+- **Cost Savings**. Run simulations with lower costs or less time by mocking data to avoid sending HTTP or LLM requests.
+- **Consistent Testing Interactions**. Control interactions for AI Agent testing by mocking LLM responses with deterministic data.
+
+## Restrictions
+
+- In the Simulator, mocking isn't available for agent targets in multivariate simulations.
+- If you activate mocking for a node that has child nodes, for example, the Then and Else nodes of an [If node](/ai/agents/develop/node-reference/logic/if), the child nodes aren't executed. However, you can use mocking on child nodes.
+- The [A2A Server endpoint](/ai/agents/deploy/endpoint-reference/a2a-server) doesn't support mocking.
+- Mocking isn't available in Tool Flows. The exception is the flow that an execute-tool-flow tool starts on a voice call. Node mocks apply there.
+
+## How mocking works
+
+Mocking adds a **Mock code** section to the node editor. This section supports JavaScript code. Mock code can use the [Input](/ai/agents/develop/ai-agent-memory/input), [Context](/ai/agents/develop/ai-agent-memory/context), and [Profile](/ai/agents/develop/ai-agent-memory/profile) objects. It can also use only two API functions: `api.say` and `api.output`. Other `api` functions aren't available. Learn more about the [`api.say` function](/ai/for-developers/code/api-functions#api-output-api-say).
+
+At run-time, the mock code replaces the configured node's execution logic only if the **Mock code** field isn't empty. If mocking is on and the field is empty, the original node logic runs.
+
+A node with active mocking shows an icon next to it.
+
+With the **Mock code** section, you can mock:
+
+- The AI Agent output, for example, `api.say("Are there any requirements for the drilling machine?")`.
+- User input and data, and third-party requests, by storing data in:
+  - the Input object, for example, `input.text = "I would like to buy a drilling machine"`.
+  - the Context object, for example, `context.selectedProduct = "Drilling machine"`.
+  - the Profile object, for example, `profile.name = "John Doe"`.
+
+<Warning>
+  If you activate mocking for nodes that control flow paths, for example, the [If](/ai/agents/develop/node-reference/logic/if) and [Go To nodes](/ai/agents/develop/node-reference/logic/go-to), the flow execution is affected. This approach can lead to tests and simulations that don't reflect your use case, for example, one of the branches of the If node can't be executed.
+</Warning>
+
+## How to use mocking
+
+To use mocking, you need to activate it at both levels:
+
+- the [node level](/ai/agents/test/mocking#at-the-node-level). Enter the mock code to replace the node's logic.
+- the [interface level](/ai/agents/test/mocking#at-the-interface-level). The mock code replaces the node's logic only in the interface you activate mocking for. You can use the following interfaces to run tests with mock code:
+
+    - [Interaction Panel](/ai/agents/test/interaction-panel/overview)
+    - [Simulator](/ai/agents/test/simulator/overview)
+    - [individual endpoints](/ai/agents/deploy/endpoints/overview)
+
+By selecting the interface for mocking, you can limit where mocking applies. For example, you can have interactions using the original flow logic through one endpoint and test conversations with the mock code logic through another endpoint or in the Simulator.
+
+### Activate mocking
+
+<AccordionGroup>
+  <Accordion title="At the node level">
+    1. Go to **Design > Flows**, select the flow you want to test.
+    2. Right-click the node you want to mock a behavior for and select **Enable Mocking**. An icon such as ![mocking](/_assets/icons/black-and-white/code-snippet.svg) appears next to the node to indicate that mocking is active for it.
+    3. Click the node. The node editor opens.
+    4. Expand the **Mock code** section and enter the mock code, for example, `api.say("Are there any requirements for the drilling machine?")`. Save the node.
+  </Accordion>
+  <Accordion title="At the interface level">
+    <Tabs>
+      <Tab title="Interaction panel">
+        1. In the upper-right corner, click ![interaction-panel](/_assets/icons/blue/interaction-panel.svg) to open the Interaction Panel.
+        2. Click the **Settings** tab and toggle on **Use mocks**. The toggle is in the **Mocking** section if your Interaction Panel shows one. Otherwise, it's in the **Advanced** section, which is available for flows only. In some versions of the Interaction Panel, the toggle is labelled **Enable Mocking**.
+
+        If the **Use mocks** toggle is disabled, turn on advanced mode first.
+
+        Now, you can run the flow with the mock code in the Interaction Panel, both in [chat](/ai/agents/test/interaction-panel/chat) and [simulation](/ai/agents/test/interaction-panel/simulation) modes. Mocking also applies to voice test calls made in the Interaction Panel. The setting is saved in your browser.
+      </Tab>
+      <Tab title="Simulator">
+        1. In **Test > Simulator > Scenarios**, click the **Configure simulation** icon in the row of the scenario you want to run with the mock code.
+        2. On the **Configure simulation** page, select a flow or AI Agent as the target type. In the **Simulation run settings** section, toggle on **Use mocks**. For a multivariate simulation, toggle on **Use mocks** in each variant that should use the mock code.
+
+        The **Use mocks** toggle is also available when you schedule simulations.
+      </Tab>
+      <Tab title="Endpoints">
+        1. In **Deploy > Endpoints**, select the endpoint you want to test with the mock code.
+        2. In the advanced settings of the endpoint, find the **Mocking** section and toggle on **Use mocks**.
+      </Tab>
+    </Tabs>
+  </Accordion>
+</AccordionGroup>
+
+### Deactivate mocking
+
+To fully deactivate mocking, deactivate it at node and interface levels.
+
+However, you can selectively deactivate mocking:
+
+- Deactivate mocking only at the node level. This switches only the node's execution logic back to the original node settings. If you have other nodes with active mocking, their mock code is executed instead of the original node settings.
+- Deactivate mocking only at the interface level. This switches the node execution logic of all nodes with mock code back to the original node settings for that interface. If you have active mocking for other interfaces, the mock code is executed instead of the original node settings.
+
+This approach provides flexibility to easily switch between mocked and original behavior.
+
+<AccordionGroup>
+  <Accordion title="Deactivate at the node level">
+    1. Go to **Design > Flows**, select the relevant flow.
+    2. Right-click the node you want to deactivate mocking for and select **Disable Mocking**.
+  </Accordion>
+  <Accordion title="Deactivate at the interface level">
+    <Tabs>
+      <Tab title="Interaction panel">
+        1. In the upper-right corner, click ![interaction-panel](/_assets/icons/blue/interaction-panel.svg) to open the Interaction Panel.
+        2. Click the **Settings** tab and toggle off **Use mocks** in the **Mocking** section, or in the **Advanced** section (flows only) if there's no **Mocking** section. In some versions of the Interaction Panel, the toggle is labelled **Enable Mocking**.
+
+        If the **Use mocks** toggle is disabled, turn on advanced mode first. The setting is saved in your browser.
+      </Tab>
+      <Tab title="Simulator">
+        1. In **Test > Simulator > Scenarios**, click the **Configure simulation** icon in the row of the scenario.
+        2. On the **Configure simulation** page, in the **Simulation run settings** section, toggle off **Use mocks**. For a multivariate simulation, toggle off **Use mocks** in each variant.
+      </Tab>
+      <Tab title="Endpoints">
+        1. In **Deploy > Endpoints**, select the endpoint you want to test with the mock code.
+        2. In the advanced settings of the endpoint, find the **Mocking** section and toggle off **Use mocks**.
+      </Tab>
+    </Tabs>
+  </Accordion>
+</AccordionGroup>
+
+## Identify mocked responses
+
+Mocked responses are marked, so you can tell them apart from real ones.
+
+- In the Interaction Panel, mocked responses carry a **Mocked response** badge. The debug event of a mocked tool result carries `mocked: true`.
+- In the Simulator, turns generated by mock code are marked **Mocked response** in the transcript. The simulation run list shows an icon with the tooltip "Some nodes in this Simulation Run have been mocked."
+
+## Examples
+
+The following examples show how to use mock code in different cases.
+
+<AccordionGroup>
+  <Accordion title="Mock a user response">
+    To test how your AI Agent performs when it receives a predefined response from the user to a [Question node](/ai/agents/develop/node-reference/basic/question), you can mock the response. Consider that you have a Question node that stores the user's response in `input.result`. Follow these steps:
+
+    1. Right-click the Question node you want to mock a behavior for and select **Enable Mocking**.
+    2. Open the node editor, expand the **Mock code** section, and enter the code to mock the user's response, for example:
+       ```javascript
+       input.result = "I would like to order a drilling machine"
+       ```
+  </Accordion>
+  <Accordion title="Mock an AI agent response">
+    To test a predefined response instead of an LLM-generated response, for example, from an [LLM Prompt node](/ai/agents/develop/node-reference/service/llm-prompt), follow these steps:
+
+    1. Right-click the LLM Prompt node you want to mock a behavior for and select **Enable Mocking**.
+    2. Open the node editor, expand the **Mock code** section, and enter the code to mock the AI Agent's response, for example:
+       ```javascript
+       api.say("Are there any requirements for the drilling machine?")
+       ```
+  </Accordion>
+  <Accordion title="Replace costly requests">
+    Your flow may contain HTTP or LLM requests that may incur costs or take a long time to complete. These requests could cause issues if you test your AI Agent with frequent simulations. To avoid these issues, you can mock a request during the simulations, for example, in an [HTTP Request node](/ai/agents/develop/node-reference/service/http-request). Consider an HTTP Request node that retrieves information about a movie from the [OMDB API database](https://www.omdbapi.com/) and stores it in the Input object under `input.movie`. You can mock the request of the HTTP Request node with a predefined response. To do so, follow these steps:
+
+    1. Right-click the HTTP Request node you want to mock a behavior for and select **Enable Mocking**.
+    2. Open the node editor, expand the **Mock code** section, and enter the mock output, for example:
+       ```javascript
+       input.movie = {
+         "Title": "Inception",
+         "Year": "2010",
+         "Rated": "PG-13",
+         "Released": "16 Jul 2010",
+         "Runtime": "148 min",
+         "Genre": "Action, Adventure, Sci-Fi",
+         "Director": "Christopher Nolan",
+         "Writer": "Christopher Nolan",
+         "Actors": "Leonardo DiCaprio, Joseph Gordon-Levitt, Elliot Page",
+         "Plot": "A thief who steals corporate secrets through the use of dream-sharing technology is given the inverse task of planting an idea into the mind of a CEO.",
+         "Language": "English, Japanese, French",
+         "Country": "USA, UK",
+         "Awards": "Won 4 Oscars. Another 152 wins & 218 nominations."
+       }
+       ```
+  </Accordion>
+</AccordionGroup>
+
+## More information
+
+- [Simulator](/ai/agents/test/simulator/overview)
+- [Interaction Panel](/ai/agents/test/interaction-panel/overview)
+- [Endpoints](/ai/agents/deploy/endpoints/overview)

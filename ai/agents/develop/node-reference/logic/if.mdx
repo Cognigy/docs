@@ -1,0 +1,27 @@
+---
+title: If
+keywords: ['if node', 'conditional logic', 'branching', 'flow conditions']
+---
+## Description
+
+This node executes either one or another part of a [flow](/ai/agents/develop/projects-and-flows/overview) based on a condition. An If node has two child nodes: a _Then Node_ and an _Else Node_. The condition is evaluated during the execution of the flow. If the condition evaluates to `true`, the flow takes the path of the Then node; if it evaluates to `false`, the path of the Else node is executed.
+
+## Parameters
+
+### Condition field
+  
+In the **Condition** field, use [CognigyScript](/ai/platform-features/cognigyscript) without `{{ }}`. For example, `input.slots.city` is all that is required. This evaluates to `true` if an Input Keyphrase with the tag `city` is found.
+
+### Rule editor
+
+The Rule editor allows you to quickly create simple conditions.
+<Frame>
+  <img src="/_assets/ai/develop/node-reference/logic/if-conditions.jpg" alt="If Node Rule editor with condition settings" style={{ width: 'auto' }} />
+</Frame>
+
+### Advanced editor
+
+The Advanced editor allows you to write Conditions that go beyond one comparison.
+<Frame>
+  <img src="/_assets/ai/develop/node-reference/logic/if-conditions-rule.jpg" alt="If Node Advanced editor with CognigyScript conditions" style={{ width: 'auto' }} />
+</Frame>
