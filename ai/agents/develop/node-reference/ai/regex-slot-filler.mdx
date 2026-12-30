@@ -1,0 +1,16 @@
+---
+title: Regex slot filler
+description: "Use the Regex Slot Filler node to fill slots with regular expressions, giving you precise control over pattern-based slot extraction."
+keywords: ['regex slot filler', 'regular expression', 'slots', 'nlu', 'pattern matching']
+---
+## Description
+
+Use this node to fill slots using regular expressions. To learn more about slots and Tags, see [lexicons & slots](/ai/platform-features/nlu/slots/user-defined/lexicon).
+
+## Parameters
+
+| Parameter | Type                                                | Description                                                                                                                          |
+|-----------|-----------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
+| Regex     | Regular expression                                  | The regular expression applied to the user input. The regular expression must start and end with /, for example, `/^1\d{7}$/`. Compared to [regular expressions](/ai/platform-features/nlu/slots/user-defined/regex) in **Slot Fillers** on the **NLU** tab, the Regex Slot Filler node also supports flags.|
+| Flags     | Regular expression flag characters in single string | Regular expression flags you want to set. When the `g` flag is used, for example, `/^1\d{7}$/g`, and the input contains multiple matches, all matched values are stored as an array. The array is stored under the `slots` key in the Input object. |
+| Tag       | CognigyScript                                       | The Tag or Slot you want to fill.                                                                                                    |

@@ -1,0 +1,41 @@
+---
+title: setNextNode
+seo:
+  metatags:
+    description: setNextNode sets a custom node to be executed next in the Flow.
+keywords: ['setnextnode', 'execution control functions']
+---
+
+## Syntax
+
+`setNextNode(nodeId, flowId)`
+
+## Description
+
+Sets a custom node with the given `nodeId` to be executed immediately after the current one.  
+This function is used by If and Lookup nodes to select child nodes based on their configuration.
+
+Call `setNextNode(childNodeId)` before returning to continue execution at that child node.
+The target node must be available as an Entrypoint in the flow.
+
+**Parameters:**
+
+- `nodeId`: `string` — the Node ID.
+- `flowId`: `string` — the ID of the flow containing the target node. This parameter is optional and required if the target node is in a different flow.
+
+**Returns:** `void`
+
+## Example
+
+```js
+// The current Node is executing inside a Flow, and you want to control which Node should be executed next based on some logic.
+// In this example, the execution will jump to a Node with the nodeId "a15f5bfe-8f34-4046-a32e-7b46189902ea" immediately after the current Node finishes.
+
+setNextNode("a15f5bfe-8f34-4046-a32e-7b46189902ea");
+
+// To continue the conversation in a different Flow after the current Node, specify both the target nodeId and the flowId.
+// The Node with nodeId "a15f5bfe-8f34-4046-a32e-7b46189902ea" must be marked as an Entrypoint in the target Flow with flowId "690e90e996c77411db11dae1".
+// Execution will jump directly to that Node after the current one finishes.
+
+setNextNode("a15f5bfe-8f34-4046-a32e-7b46189902ea", "690e90e996c77411db11dae1");
+```

@@ -1,0 +1,33 @@
+---
+title: AI agent handover
+keywords: ['ai agent handover', 'flow transfer', 'conversation handover', 'entrypoint', 'agentic ai']
+seo:
+  metatags:
+    description: >-
+      The AI Agent Handover node is used to transfer the conversation to another
+      AI Agent node or Flow, which will be triggered and executed as soon as
+      this node is activated.
+---
+## Description
+
+The AI Agent Handover node transfers the conversation to another AI Agent node or flow and executes it.
+
+## Parameters
+
+| Parameter   | Type     | Description                                                                                                                                                                                                 |
+|-------------|----------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Select Flow | Selector | Select the target Flow to hand over to.                                                                                                                                                                          |
+| Select Node | Selector | Select the node to hand over to. You must set the node as an Entrypoint before you can select it. To set the node as an Entrypoint, use the [Set Entrypoint](/ai/agents/develop/nodes/overview#set-nodes-as-entrypoints) setting. |
+
+### Advanced
+
+| Parameter     | Type   | Description                                                                                       |
+|---------------|--------|---------------------------------------------------------------------------------------------------|
+| Parse Intents | Toggle | Enable the system to check for intents in the correct child flow, rather than in the parent flow. |
+| Parse Slots   | Toggle | Enable the system to check for slots in the correct child flow, rather than in the parent flow.   |
+
+## More information
+
+- [AI Agent](/ai/agents/develop/node-reference/ai/ai-agent)
+- [Resolve Tool Action](/ai/agents/develop/node-reference/ai/resolve-tool-action)
+- [Agentic AI](/ai/agents/overview)

@@ -1,0 +1,110 @@
+---
+title: Connections
+description: Manage connections in Cognigy to securely store credentials for external services or to sign in to third-party accounts that agents use.
+keywords: ['connections', 'credentials', 'external services', 'api integration', 'service connections', 'sign-in connections', 'oauth2', 'oauth 2.0', 'zendesk']
+---
+
+_Connections_ let agents securely interact with external services, systems, or APIs. Cognigy encrypts, stores, and manages the credentials that these connections use, such as API keys or OAuth 2.0 tokens.
+
+In Cognigy, you can use the following types of connections:
+
+- **Service connections** — store credentials that you enter, such as an API key, a token, or a username and password. Cognigy encrypts them and uses them to call an external service on your behalf. For example, a service connection can hold the API key for a large language model (LLM) provider or the credentials for a Simple Mail Transfer Protocol (SMTP) server.
+- **Sign-in connections** — link a project to a third-party provider account. Instead of entering credentials, you sign in to the provider and approve access for Cognigy. With a sign-in connection, you don't copy secrets or renew tokens. You can also revoke the access at any time in the provider's settings.
+
+## Restrictions
+
+- A project can have only one sign-in connection for each provider.
+- Sign-in connections aren't included in [snapshots](/ai/agents/deploy/snapshots) or [packages](/ai/agents/deploy/packages). See [run snapshots with sign-in connections](#run-snapshots-with-sign-in-connections).
+- Sign-in connections don't have a reference ID.
+
+## Working with connections
+
+### Service connections
+
+In contrast to other resources in Cognigy, you can't create a service connection from scratch on the **Connections** page. You create a service connection where you configure it, for example, when you add an [LLM provider](/ai/agents/develop/gen-ai-and-llms/providers/all-providers) or set up a [handover provider](/ai/escalate/handovers).
+
+<Tabs>
+  <Tab title="GUI">
+    You can view, edit, and delete service connections on the **Service Connections** tab in **Manage > Connections**. You can also copy the reference ID of a connection or export connections as a [package](/ai/agents/deploy/packages).
+  </Tab>
+  <Tab title="API">
+    You can view, edit, and delete service connections using the [Cognigy API](/api-reference/connections/get-connections).
+  </Tab>
+</Tabs>
+
+<Warning>
+  If you delete a service connection, features that rely on the connection stop working.
+</Warning>
+
+### Sign-in connections
+
+#### Supported providers
+
+Cognigy supports sign-in connections for Zendesk. This connection type lets you authenticate nodes from the Zendesk Connect extension. You can try this extension in the [trial environment](https://trial.cognigy.ai/).
+
+#### Add a sign-in connection
+
+1. Go to **Manage > Connections** and select the **Sign-In Connections** tab.
+2. Click **+ Add Sign-In Connection**.
+3. In the **Create sign-in connection** dialog, select **Zendesk** and click **Create connection**.
+
+   If your project already has a connection for a provider, the provider shows **Added** and you can't select it.
+4. In the **Zendesk subdomain** field, enter the part of your Zendesk URL before `.zendesk.com`.
+5. Click **Sign in to Zendesk**. Cognigy redirects you to Zendesk, where you enter your credentials and sign in.
+
+After you sign in, you return to the **Connections** page. The page shows **Connected as** followed by the signed-in account.
+
+#### Edit a sign-in connection
+
+To change a provider value, such as the Zendesk subdomain, edit the sign-in connection:
+
+1. Go to **Manage > Connections** and select the **Sign-In Connections** tab.
+2. Open the row menu of the connection and select **Edit**.
+3. Click **Disconnect**.
+4. Change the value, for example, the **Zendesk subdomain**.
+5. Click **Sign in to Zendesk**.
+
+#### Delete a sign-in connection
+
+<Warning>
+  If you delete a sign-in connection, features that rely on the connection stop working.
+</Warning>
+
+To delete a sign-in connection:
+
+1. Go to **Manage > Connections** and select the **Sign-In Connections** tab.
+2. Open the row menu of the connection and select **Delete**.
+
+<Note>
+  When you delete a sign-in connection, or a project or an organization that includes sign-in connections, Cognigy first tries to revoke the access at the provider. If the revocation fails, the access stays active at the provider. To verify or remove the access, go to the provider's settings.
+</Note>
+
+#### Connection statuses
+
+The **Sign-In Connections** tab lists each connection with its status. A connection has one of the following statuses:
+
+| Status | Meaning |
+|---|---|
+| **Working** | The connection is signed in and Cognigy can use it. |
+| **Not working** | A temporary problem prevents Cognigy from using the connection, for example, when the provider is unavailable. |
+| **Reconnect required** | The provider rejected the access, for example, when someone revoked it in the provider's settings or when the access expired. Sign in again. |
+| **Not connected** | You created the connection but haven't signed in, or you disconnected it. |
+| **Not checked** | Cognigy hasn't used the connection, so it has no status for it. |
+
+#### Connection errors during flow execution
+
+If a sign-in connection fails during flow execution, for example, when the provider is unavailable or the access was revoked, the node throws an error. You can view the error and its cause on the **Logs** page.
+
+#### Run snapshots with sign-in connections
+
+Snapshots include service connections but not sign-in connections. An endpoint that uses a snapshot can use a sign-in connection only from the project. To use a sign-in connection with a snapshot:
+
+1. Make sure the project contains the sign-in connection.
+2. In the endpoint settings, activate **Override snapshot connections and LLMs**.
+
+## More information
+
+- [Extensions](/ai/for-developers/extensions)
+- [Nodes](/ai/agents/develop/nodes/overview)
+- [Snapshots](/ai/agents/deploy/snapshots)
+- [Logs](/ai/agents/test/logs)

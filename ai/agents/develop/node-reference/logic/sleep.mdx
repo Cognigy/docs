@@ -1,0 +1,13 @@
+---
+title: Sleep
+keywords: ['sleep node', 'flow pause', 'execution delay', 'message timing', 'flow control']
+---
+## Description
+
+A Sleep node pauses the execution of a flow for a certain time.
+
+If your flow returns multiple messages at once with a lot of content, you can use a Sleep node to set a pause between messages, simulating a more natural, humanlike response behavior.
+
+<Warning>
+  This node blocks the execution of Cognigy and prevents the execution of additional messages on the same Cognigy message processing instance (of which there are multiple). This can lead to issues in high-load scenarios.
+</Warning>
